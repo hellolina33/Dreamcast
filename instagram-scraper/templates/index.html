@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instagram Scraper</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #070711;
+      --surface: #0f0f1a;
+      --surface2: #161625;
+      --surface3: #1e1e30;
+      --border: rgba(255,255,255,0.07);
+      --accent: #a855f7;
+      --accent2: #ec4899;
+      --text: #e2e8f0;
+      --muted: #5a6478;
+      --success: #22c55e;
+      --error: #f87171;
+      --warn: #fbbf24;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+      background-image:
+        radial-gradient(ellipse 90% 50% at 50% -10%, rgba(168,85,247,.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 90% 100%, rgba(236,72,153,.06) 0%, transparent 50%);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 2rem;
+      box-shadow: 0 48px 96px -24px rgba(0,0,0,.7);
+    }
+
+    /* ── Header ── */
+    .header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.75rem; }
+    .header-icon {
+      width: 44px; height: 44px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    .header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
+    .header p { font-size: .75rem; color: var(--muted); margin-top: 1px; }
+
+    /* ── Steps ── */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── Labels ── */
+    label.field-label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: .45rem;
+    }
+
+    /* ── Inputs ── */
+    input[type="url"], input[type="text"] {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: .9rem;
+      padding: .8rem 1rem;
+      outline: none;
+      transition: border-color .18s;
+    }
+    input[type="url"]:focus, input[type="text"]:focus { border-color: var(--accent); }
+    input::placeholder { color: var(--muted); }
+
+    /* ── Cookie upload ── */
+    .cookie-zone {
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .18s, background .18s;
+      position: relative;
+    }
+    .cookie-zone:hover { border-color: var(--accent); background: rgba(168,85,247,.04); }
+    .cookie-zone.has-file { border-color: var(--success); background: rgba(34,197,94,.05); }
+    .cookie-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer;
+      width: 100%; height: 100%;
+    }
+    .cookie-zone .cz-icon { font-size: 1.4rem; margin-bottom: .3rem; }
+    .cookie-zone .cz-label { font-size: .85rem; font-weight: 600; }
+    .cookie-zone .cz-sub { font-size: .75rem; color: var(--muted); margin-top: .2rem; }
+
+    /* ── Buttons ── */
+    .btn {
+      width: 100%;
+      padding: .85rem 1.5rem;
+      border: none; border-radius: 13px;
+      font-size: .9rem; font-weight: 600;
+      cursor: pointer;
+      transition: all .18s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+    .btn-primary:hover:not(:disabled) { opacity: .9; transform: translateY(-1px); }
+    .btn-primary:active { transform: none; }
+    .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-success { background: linear-gradient(135deg, #15803d, #22c55e); color: #fff; }
+    .btn-success:hover { opacity: .9; transform: translateY(-1px); }
+    .btn-ghost {
+      background: transparent; color: var(--muted);
+      border: 1px solid var(--border); margin-top: .75rem;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Spinner ── */
+    .spinner {
+      width: 17px; height: 17px; display: none;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Alerts ── */
+    .alert {
+      border-radius: 11px; padding: .7rem .95rem;
+      font-size: .83rem; line-height: 1.5;
+    }
+    .alert-warn  { background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.2); color: #fde68a; }
+    .alert-error { background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.25); color: #fca5a5; }
+    .alert-info  { background: rgba(99,102,241,.08); border: 1px solid rgba(99,102,241,.2); color: #a5b4fc; }
+
+    /* ── Profile card ── */
+    .profile-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.15rem;
+      display: flex; gap: .9rem; align-items: flex-start;
+    }
+    .profile-pic {
+      width: 60px; height: 60px; border-radius: 50%;
+      border: 2px solid var(--accent); object-fit: cover; flex-shrink: 0;
+    }
+    .profile-pic-placeholder {
+      width: 60px; height: 60px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; flex-shrink: 0;
+    }
+    .profile-info { flex: 1; min-width: 0; }
+    .profile-name  { font-weight: 700; font-size: .95rem; margin-bottom: 1px; }
+    .profile-uname { color: var(--muted); font-size: .82rem; margin-bottom: .45rem; }
+    .profile-bio   { font-size: .8rem; color: #94a3b8; line-height: 1.4; margin-bottom: .5rem; word-break: break-word; }
+    .profile-stats { display: flex; gap: 1.1rem; font-size: .78rem; }
+    .stat-val { font-weight: 700; font-size: .9rem; }
+    .stat-lbl { color: var(--muted); }
+
+    /* ── Range ── */
+    .range-row { display: flex; justify-content: space-between; font-size: .83rem; margin-bottom: .5rem; }
+    .range-row span:last-child { color: var(--accent); font-weight: 700; }
+    input[type="range"] {
+      width: 100%; -webkit-appearance: none;
+      height: 5px; background: var(--surface3); border-radius: 3px; outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 18px; height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      cursor: pointer;
+    }
+
+    /* ── Progress ── */
+    .progress-header { display: flex; justify-content: space-between; font-size: .83rem; margin-bottom: .45rem; }
+    .bar-bg { background: var(--surface3); border-radius: 99px; height: 9px; overflow: hidden; }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      transition: width .5s ease;
+      width: 0;
+    }
+    .progress-sub { font-size: .78rem; color: var(--muted); margin-top: .4rem; text-align: center; }
+
+    /* ── Done ── */
+    .done-center { text-align: center; }
+    .done-emoji { font-size: 2.8rem; }
+    .done-title { font-size: 1.1rem; font-weight: 700; margin: .35rem 0 .15rem; }
+    .done-sub { color: var(--muted); font-size: .85rem; margin-bottom: 1.25rem; }
+    .done-note { font-size: .75rem; color: var(--muted); margin-top: .45rem; }
+
+    /* ── Misc ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+    .back-btn {
+      background: none; border: none; color: var(--muted); font-size: .83rem;
+      cursor: pointer; display: flex; align-items: center; gap: 4px;
+      margin-bottom: 1rem; padding: 0; transition: color .15s;
+    }
+    .back-btn:hover { color: var(--text); }
+    .mt1 { margin-top: .75rem; }
+    .mt15 { margin-top: 1.1rem; }
+    .mt2 { margin-top: 1.5rem; }
+
+    /* ── Cookie guide ── */
+    .guide {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: .9rem 1rem;
+      font-size: .8rem;
+      line-height: 1.6;
+      color: #94a3b8;
+    }
+    .guide strong { color: var(--text); }
+    .guide ol { padding-left: 1.2rem; }
+    .guide li { margin-bottom: .25rem; }
+    .guide a { color: var(--accent); text-decoration: none; }
+    .guide a:hover { text-decoration: underline; }
+    details > summary { cursor: pointer; color: var(--muted); font-size: .8rem; margin-bottom: .4rem; }
+    details[open] > summary { color: var(--text); }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-icon">📸</div>
+    <div>
+      <h1>Instagram Scraper</h1>
+      <p>Download all posts from any public account</p>
+    </div>
+  </div>
+
+  <!-- ════════════ STEP 1: Input ════════════ -->
+  <div id="step-input" class="section active">
+
+    <label class="field-label">Instagram URL <span style="color:var(--muted);text-transform:none;letter-spacing:0">or</span> @username</label>
+    <input
+      type="text" id="url-input"
+      placeholder="https://www.instagram.com/reel/… or just: username"
+      autocomplete="off"
+    />
+
+    <div class="divider"></div>
+
+    <!-- Cookie upload -->
+    <label class="field-label">Session Cookies <span style="color:var(--warn)">Required</span></label>
+
+    <div class="cookie-zone" id="cookie-zone">
+      <input type="file" id="cookie-file" accept=".txt" onchange="handleCookieUpload(this)" />
+      <div class="cz-icon">🍪</div>
+      <div class="cz-label" id="cz-label">Click to upload cookies.txt</div>
+      <div class="cz-sub" id="cz-sub">Exported from your browser · Netscape format</div>
+    </div>
+
+    <details class="mt1">
+      <summary>How to export cookies from your browser</summary>
+      <div class="guide mt1">
+        <ol>
+          <li>Log in to Instagram in <strong>Chrome or Firefox</strong></li>
+          <li>Install the extension <strong>"Get cookies.txt LOCALLY"</strong> (Chrome) or <strong>"cookies.txt"</strong> (Firefox)</li>
+          <li>Navigate to <a href="https://www.instagram.com" target="_blank">instagram.com</a></li>
+          <li>Click the extension icon and export → save as <strong>cookies.txt</strong></li>
+          <li>Upload that file above</li>
+        </ol>
+      </div>
+    </details>
+
+    <div class="mt15"></div>
+    <button class="btn btn-primary" id="extract-btn" onclick="extractAccount()">
+      <div class="spinner" id="extract-spinner"></div>
+      <span id="extract-label">Identify Account →</span>
+    </button>
+
+    <div id="extract-error" class="alert alert-error mt1" style="display:none"></div>
+  </div>
+
+  <!-- ════════════ STEP 2: Confirm ════════════ -->
+  <div id="step-confirm" class="section">
+    <button class="back-btn" onclick="goTo('input')">← Back</button>
+
+    <div id="profile-card" class="profile-card"></div>
+
+    <div class="divider"></div>
+
+    <div class="range-row">
+      <span>Posts to download</span>
+      <span id="max-posts-lbl">50</span>
+    </div>
+    <input
+      type="range" id="max-posts"
+      min="1" max="500" value="50"
+      oninput="document.getElementById('max-posts-lbl').textContent = this.value"
+    />
+
+    <div class="alert alert-info mt15">
+      ℹ️ Only <strong>photos & videos</strong> (posts and reels) are downloaded. Stories are not included.
+    </div>
+
+    <button class="btn btn-primary mt15" onclick="startScrape()">
+      Start Downloading
+    </button>
+  </div>
+
+  <!-- ════════════ STEP 3: Progress ════════════ -->
+  <div id="step-progress" class="section">
+    <div id="progress-profile" class="profile-card" style="margin-bottom:1.25rem"></div>
+
+    <div class="progress-header">
+      <span>Downloading…</span>
+      <span id="progress-count">0 / 0</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="bar-fill"></div></div>
+    <div class="progress-sub" id="progress-sub">Starting…</div>
+
+    <div class="alert alert-warn mt15">
+      ⏱ Keep this tab open. Large accounts may take several minutes.
+      Instagram rate-limits downloads — the tool will retry automatically.
+    </div>
+
+    <div id="progress-error" class="alert alert-error mt1" style="display:none"></div>
+  </div>
+
+  <!-- ════════════ STEP 4: Done ════════════ -->
+  <div id="step-done" class="section">
+    <div class="done-center">
+      <div class="done-emoji">🎉</div>
+      <div class="done-title" id="done-title">Download Ready!</div>
+      <div class="done-sub" id="done-sub">Your ZIP file is ready.</div>
+    </div>
+
+    <button class="btn btn-success" id="download-btn" onclick="downloadZip()">
+      ⬇ Download ZIP
+    </button>
+    <p class="done-note">Contains photos (.jpg) and videos (.mp4)</p>
+
+    <hr class="divider" />
+    <button class="btn btn-ghost" onclick="goTo('input')">Scrape Another Account</button>
+  </div>
+
+</div>
+
+<script>
+  let sessionId = null;
+  let currentUsername = null;
+  let currentJobId = null;
+  let pollTimer = null;
+  let cachedProfilePic = null;
+
+  // ── Cookie upload ──────────────────────────────────────────────
+  async function handleCookieUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const zone = document.getElementById('cookie-zone');
+    document.getElementById('cz-label').textContent = 'Uploading…';
+
+    const fd = new FormData();
+    fd.append('cookies', file);
+
+    try {
+      const res = await fetch('/api/upload-cookies', { method: 'POST', body: fd });
+      const data = await res.json();
+
+      if (data.error) {
+        zone.classList.remove('has-file');
+        document.getElementById('cz-label').textContent = '❌ ' + data.error;
+        document.getElementById('cz-sub').textContent = 'Please try a different file';
+        sessionId = null;
+      } else {
+        sessionId = data.session_id;
+        zone.classList.add('has-file');
+        document.getElementById('cz-label').textContent = '✓ ' + file.name;
+        document.getElementById('cz-sub').textContent = 'Cookies loaded — ready to scrape';
+      }
+    } catch {
+      document.getElementById('cz-label').textContent = '❌ Upload failed';
+    }
+  }
+
+  // ── Extract account ────────────────────────────────────────────
+  async function extractAccount() {
+    const url = document.getElementById('url-input').value.trim();
+    if (!url) { showInputError('Please paste an Instagram URL.'); return; }
+    if (!sessionId) { showInputError('Please upload your cookies.txt file first.'); return; }
+
+    setExtracting(true);
+    hideInputError();
+
+    try {
+      const res = await fetch('/api/extract', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, session_id: sessionId }),
+      });
+      const data = await res.json();
+
+      if (data.error && !data.username) {
+        showInputError(data.error);
+        return;
+      }
+      // Warn but still allow proceeding for partial results
+      if (data.error && data.username) {
+        hideInputError(); // will show below
+      }
+
+      currentUsername = data.username;
+      cachedProfilePic = data.profile_pic_url || null;
+
+      // Populate profile card (partial = profile info unavailable but username known)
+      document.getElementById('profile-card').innerHTML = buildProfileCard(data);
+
+      if (data.partial) {
+        showInputError('Profile details could not be loaded (Instagram blocked the request). You can still proceed to download using the username.');
+      }
+
+      // Set range
+      const range = document.getElementById('max-posts');
+      const maxVal = Math.min(Math.max(data.post_count || 50, 1), 500);
+      range.max = maxVal;
+      range.value = Math.min(50, maxVal);
+      document.getElementById('max-posts-lbl').textContent = range.value;
+
+      goTo('confirm');
+    } catch (e) {
+      showInputError('Network error. Make sure the server is running.');
+    } finally {
+      setExtracting(false);
+    }
+  }
+
+  // ── Start scrape ───────────────────────────────────────────────
+  async function startScrape() {
+    const maxPosts = parseInt(document.getElementById('max-posts').value);
+
+    try {
+      const res = await fetch('/api/scrape', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: currentUsername, max_posts: maxPosts, session_id: sessionId }),
+      });
+      const data = await res.json();
+
+      if (data.error) { alert('Error: ' + data.error); return; }
+
+      currentJobId = data.job_id;
+
+      document.getElementById('progress-profile').innerHTML = buildMinProfile(currentUsername, cachedProfilePic, maxPosts);
+      goTo('progress');
+      startPolling();
+    } catch (e) {
+      alert('Network error: ' + e.message);
+    }
+  }
+
+  // ── Polling ────────────────────────────────────────────────────
+  function startPolling() {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(pollStatus, 1500);
+  }
+
+  async function pollStatus() {
+    if (!currentJobId) return;
+    try {
+      const res = await fetch(`/api/status/${currentJobId}`);
+      const job = await res.json();
+
+      const progress = job.progress || 0;
+      const total = job.total || 1;
+      const pct = total > 0 ? Math.min(Math.round((progress / total) * 100), 100) : 0;
+
+      document.getElementById('bar-fill').style.width = pct + '%';
+      document.getElementById('progress-count').textContent = `${progress} / ${total}`;
+      document.getElementById('progress-sub').textContent =
+        job.status === 'starting' ? 'Starting download…' :
+        `Downloaded ${progress} post${progress !== 1 ? 's' : ''} so far…`;
+
+      if (job.status === 'done') {
+        clearInterval(pollTimer);
+        document.getElementById('bar-fill').style.width = '100%';
+        document.getElementById('done-title').textContent = `Downloaded ${progress} post${progress !== 1 ? 's' : ''}!`;
+        document.getElementById('done-sub').textContent = `@${currentUsername} · ZIP ready`;
+        goTo('done');
+      }
+
+      if (job.status === 'error') {
+        clearInterval(pollTimer);
+        const el = document.getElementById('progress-error');
+        el.textContent = '❌ ' + job.error;
+        el.style.display = 'block';
+        document.getElementById('progress-sub').textContent = 'Download failed.';
+      }
+    } catch { /* transient */ }
+  }
+
+  // ── Download ───────────────────────────────────────────────────
+  function downloadZip() {
+    if (currentJobId) window.location.href = `/api/download/${currentJobId}`;
+  }
+
+  // ── Nav ────────────────────────────────────────────────────────
+  function goTo(step) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-' + step).classList.add('active');
+    if (step === 'input') { clearInterval(pollTimer); currentJobId = null; }
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────
+  function fmtNum(n) {
+    if (!n) return '0';
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+    return n.toString();
+  }
+
+  function buildProfileCard(d) {
+    const pic = d.profile_pic_url
+      ? `<img class="profile-pic" src="/api/proxy-pic?url=${encodeURIComponent(d.profile_pic_url)}" onerror="this.outerHTML='<div class=profile-pic-placeholder>👤</div>'" />`
+      : `<div class="profile-pic-placeholder">👤</div>`;
+
+    const bio = d.biography ? `<div class="profile-bio">${d.biography.replace(/</g,'&lt;').slice(0,200)}</div>` : '';
+    const stats = `
+      <div class="profile-stats">
+        <div class="stat"><div class="stat-val">${fmtNum(d.post_count)}</div><div class="stat-lbl">Posts</div></div>
+        ${d.followers ? `<div class="stat"><div class="stat-val">${fmtNum(d.followers)}</div><div class="stat-lbl">Followers</div></div>` : ''}
+      </div>`;
+
+    return `${pic}
+      <div class="profile-info">
+        <div class="profile-name">${(d.full_name || d.username).replace(/</g,'&lt;')}</div>
+        <div class="profile-uname">@${d.username}</div>
+        ${bio}
+        ${stats}
+      </div>`;
+  }
+
+  function buildMinProfile(username, picUrl, maxPosts) {
+    const pic = picUrl
+      ? `<img class="profile-pic" src="/api/proxy-pic?url=${encodeURIComponent(picUrl)}" onerror="this.outerHTML='<div class=profile-pic-placeholder>👤</div>'" />`
+      : `<div class="profile-pic-placeholder">👤</div>`;
+    return `${pic}
+      <div class="profile-info">
+        <div class="profile-name">@${username}</div>
+        <div class="profile-uname">Downloading up to ${maxPosts} posts…</div>
+      </div>`;
+  }
+
+  function showInputError(msg) {
+    const el = document.getElementById('extract-error');
+    el.textContent = '❌ ' + msg;
+    el.style.display = 'block';
+  }
+  function hideInputError() {
+    document.getElementById('extract-error').style.display = 'none';
+  }
+  function setExtracting(on) {
+    document.getElementById('extract-btn').disabled = on;
+    document.getElementById('extract-spinner').style.display = on ? 'block' : 'none';
+    document.getElementById('extract-label').textContent = on ? 'Identifying…' : 'Identify Account →';
+  }
+
+  document.getElementById('url-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') extractAccount();
+  });
+</script>
+</body>
+</html>
