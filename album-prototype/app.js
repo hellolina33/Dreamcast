@@ -193,7 +193,7 @@ function renderFilters(){
 function dayBody(d){
  const ai=AI()?.days?.find(x=>x.day===A.days.indexOf(d)+1);
  const mos=d.moments.map(mo=>({mo,items:mo.items.filter(visible)})).filter(x=>x.items.length);
- return mos.length?mos.map(({mo,items})=>{let done=false;return `<div class="mo"><h3><span class="mt" contenteditable="true" spellcheck="false" data-mk="${mo.key}" aria-label="Titre du moment, modifiable">${esc(moTitle(mo))}</span><span>${fmtT(mo.start)}${mo.end-mo.start>60e3?' – '+fmtT(mo.end):''}</span></h3><div class="grid">${items.map(m=>{const big=!done&&m.att&&['photo','video'].includes(m.kind)&&items.length>3;if(big)done=true;return card(m,big)}).join('')}</div></div>`}).join(''):'<p class="empty">Rien pour ce filtre ce jour-là.</p>';
+ return mos.length?mos.map(({mo,items})=>{let done=false;return `<div class="mo"><h3><span class="mt" contenteditable="true" spellcheck="false" data-mk="${mo.key}" aria-label="Titre du moment, modifiable">${esc(moTitle(mo))}</span><span>${fmtT(mo.start)}${mo.end-mo.start>60e3?' – '+fmtT(mo.end):''}</span></h3><div class="grid">${items.map(m=>{const big=!done&&m.att&&['photo','video'].includes(m.kind)&&items.length>3;if(big)done=true;return card(m,big)}).join('')}</div></div>`}).join(''):`<p class="empty">${filt.type==='all'&&!filt.who.size?'Une journée calme : quelques messages courts, ni photo ni vocal.':'Rien pour ce filtre ce jour-là.'}</p>`;
 }
 function dayStory(d){const ai=AI()?.days?.find(x=>x.day===A.days.indexOf(d)+1);return ai?.story?`<p class="dstory"><span class="aib">✦ IA</span>${esc(ai.story)}</p>`:''
 }
@@ -462,14 +462,17 @@ async function runAI(){
  aiBusy=true;render();$('.story')?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
  try{const r=await fetch('/api/story',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:aiText()})});
   const j=await r.json().catch(()=>({error:'Réponse illisible du serveur.'}));
+  if(j.code==='off'){store.set('va:aioff',Date.now());aiBusy=false;render();toast('Le récit par l\'IA n\'est pas encore activé sur ce site. Tout le reste fonctionne.',5000);return}
   if(!r.ok||!j.story)throw new Error(j.error||('erreur '+r.status));
+  store.del('va:aioff');
   const s=unmask(j.story);s.at=Date.now();store.set(K('ai'),s);aiBusy=false;render();toast('Le récit est écrit. Chaque titre reste modifiable.',3500);
- }catch(e){aiBusy=false;render();toast('Récit impossible pour l\'instant : '+e.message,6000)}
+ }catch(e){aiBusy=false;render();toast(/fetch|network/i.test(e.message)?'Pas de connexion : le récit a besoin d\'internet.':e.message,5000)}
 }
 function storyCard(){
  if(!A.days.length)return'';
  if(aiBusy)return `<section class="story busy" aria-busy="true"><span class="aib">✦ L'IA écrit le récit…</span><div class="sk"><i></i><i></i><i></i></div><p class="sm">Elle lit ${plural(A.msgs.filter(m=>!m.skip).length,'message','messages')}, prénoms masqués. Une dizaine de secondes.</p></section>`;
  const s=AI();
+ if(!s&&Date.now()-store.get('va:aioff',0)<36e5)return `<section class="story inv off"><div><span class="aib">✦ Bientôt</span><h2>Le récit par l'IA arrive bientôt</h2><p>Il n'est pas encore activé sur ce site. Ton album, le diaporama et le livre photo marchent sans lui.</p></div><button class="mini" id="aiw">Réessayer</button></section>`;
  if(s)return `<section class="story"><span class="aib">✦ Le récit du voyage · écrit par l'IA</span>${s.title?`<h2>${esc(s.title)}</h2>`:''}<p>${esc(s.summary||'')}</p><div class="sr"><button class="mini" id="printb2">Mettre dans le livre photo</button><button class="mini" id="aire">Réécrire</button><button class="mini" id="aidel">Retirer</button></div></section>`;
  return `<section class="story inv"><div><span class="aib">✦ Nouveau</span><h2>Laisse l'IA raconter le voyage</h2><p>Un titre, un résumé, quelques lignes par jour et un nom pour chaque moment. Elle ne lit que le texte, prénoms masqués : jamais les photos ni les vocaux.</p></div><button class="cta sm" id="aiw"><span class="spark" aria-hidden="true">✦</span>Écrire le récit</button></section>`;
 }
