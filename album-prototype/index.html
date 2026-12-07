@@ -46,6 +46,7 @@
  <section class="wrap" id="t-album" role="tabpanel"></section>
  <section class="wrap pane" id="t-cast" role="tabpanel" hidden></section>
  <section class="wrap pane" id="t-create" role="tabpanel" hidden>
+  <p class="eyebrow">Créer le mien</p>
   <h2>Ton groupe WhatsApp devient un album</h2>
   <p class="sub">Les photos, vidéos et vocaux reprennent leur place dans la conversation : chaque cliché garde la réaction qui l'a suivi.</p>
   <div class="cr">
@@ -56,7 +57,7 @@
     <div class="tk"><i style="height:30%"></i><i style="height:70%"></i><i style="height:45%"></i><i style="height:90%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:80%"></i><i style="height:40%"></i><i style="height:65%"></i><i style="height:30%"></i><i style="height:50%"></i><i style="height:75%"></i></div>
    </div>
    <div class="steps">
-    <div class="drop" id="drop"><p>Dépose le .zip exporté, ou le _chat.txt avec ses médias. Rien ne quitte ton navigateur.</p><button class="send" id="pick2">Choisir le fichier</button></div>
+    <div class="drop" id="drop"><img class="buddy dr-b" src="world/gull.webp" width="391" height="520" alt="" aria-hidden="true" loading="lazy" decoding="async"><p>Dépose le .zip exporté, ou le _chat.txt avec ses médias. Rien ne quitte ton navigateur.</p><button class="send" id="pick2">Choisir le fichier</button></div>
     <details class="acc" open><summary>Exporter depuis un iPhone<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary><ol><li>Ouvre le groupe, touche son nom en haut.</li><li>Tout en bas : Exporter la discussion.</li><li>Choisis Joindre les médias.</li><li>Enregistre le .zip dans Fichiers, puis dépose-le ici.</li></ol></details>
     <details class="acc"><summary>Exporter depuis Android<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary><ol><li>Ouvre le groupe, menu ⋮ puis Plus.</li><li>Exporter la discussion, avec les médias.</li><li>Envoie-toi le .zip (Drive, e-mail) et dépose-le ici.</li><li>Fichiers déjà décompressés : sélectionne-les tous ensemble.</li></ol></details>
     <details class="acc"><summary><span>Réglages de l'album « <span id="setname"></span> »</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary><div class="set">
@@ -73,7 +74,7 @@
   </div>
  </section>
 </main>
-<footer><div class="wrap" id="footx">Album de groupe, étape 1 : tout se passe dans ton navigateur. Réactions et commentaires restent sur cet appareil ; l'album partagé avec le groupe arrive à l'étape 2. <button class="mini" id="shareapp">Partager l'app</button></div></footer>
+<footer class="night"><svg class="torn top-edge" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1440 V18 L1404 26 L1368 15 L1332 24 L1296 17 L1260 27 L1224 16 L1188 23 L1152 14 L1116 25 L1080 18 L1044 27 L1008 15 L972 22 L936 16 L900 26 L864 18 L828 24 L792 14 L756 25 L720 17 L684 27 L648 15 L612 23 L576 18 L540 26 L504 14 L468 24 L432 17 L396 27 L360 16 L324 22 L288 15 L252 25 L216 18 L180 26 L144 14 L108 23 L72 17 L36 25 L0 16Z"/></svg><div class="wrap fgrid"><div id="footx"><p class="eyebrow">Garde de nuit</p><p class="ftitle">Le hibou veille sur tes souvenirs.</p><p>Étape 1 : tout se passe dans ton navigateur. Réactions et commentaires restent sur cet appareil ; l'album partagé avec le groupe arrive à l'étape 2.</p><button class="mini" id="shareapp">Partager l'app</button></div><img class="buddy ft-b" src="world/owl.webp" width="340" height="520" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></footer>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Souvenir"><div class="lbm" id="lbm"></div><aside class="lbs glass" id="lbs"></aside></div>
 <div class="pal" id="pal" hidden role="dialog" aria-modal="true" aria-label="Rechercher"><div class="pbox glass"><div class="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pq" placeholder="Un jour, une personne, « coucher de soleil »…" autocomplete="off" aria-controls="plist"><kbd>Échap</kbd></div><div class="plist" id="plist" role="listbox"></div></div></div>
 <div class="toast glass" id="toast" role="status" aria-live="polite" hidden></div>

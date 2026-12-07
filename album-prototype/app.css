@@ -1,11 +1,12 @@
 /* VOICE everyday, warm: a holiday scrapbook the group made together, cut from paper
+   WORLD a papier-mâché seaside: torn-paper scenes, a cast of seven felted animals (one per role), clay icons; characters peek in as you scroll, never more than one per view
    IDEA a printed photo album: sea-blue cover with paper-cut waves, polaroid prints, ticket-like voice notes, day dividers that fold
    PICTURE a fan of the trip's prints on the cover, and a sentence whose numbers carry tiny inline capsules of the photos, vocals and people
    COLOUR warm paper #FAF8F5, sea blue #0b5d7a, sun yellow for the one highlight, coral for reactions; neutral ink CTA
    TYPE Fraunces display + Figtree text + Caveat for what is written on prints
    LAYOUT level 1 cover (title, sentence, prints, one CTA) / level 2 frosted tabs Album, Distribution, Créer / level 3 days as folding accordions */
 @property --angle{syntax:"<angle>";inherits:false;initial-value:0deg}
-:root{color-scheme:light dark;interpolate-size:allow-keywords;--bg:light-dark(#faf8f5,#13110f);--bg2:light-dark(#f4f1ea,#1b1815);--ink:light-dark(#1d1a17,#f1ece4);--muted:light-dark(#6b635a,#a69d92);--line:light-dark(rgba(60,40,20,.12),rgba(255,240,220,.1));--sea:light-dark(#0b5d7a,#0a3b4f);--sea2:light-dark(#0e7396,#0d4c66);--sun:#ffcf3a;--coral:light-dark(#d23b26,#ff6d58);--paper:#fffdf8;--pink:#1d2a30;--glass:light-dark(rgba(250,248,245,.72),rgba(28,25,22,.72));--glassb:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.08));--out:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);--cut:inset 0 1px 0 rgba(255,255,255,.65),0 1px 2px rgba(60,40,20,.14),0 6px 14px -4px rgba(60,40,20,.18)}
+:root{color-scheme:light dark;interpolate-size:allow-keywords;--bg:light-dark(#f6efe4,#141a1f);--bg2:light-dark(#efe4d2,#1c252c);--ink:light-dark(#3a2418,#f3ebdf);--muted:light-dark(#7a6453,#a9a094);--line:light-dark(rgba(60,40,20,.12),rgba(255,240,220,.1));--sea:light-dark(#2c7a80,#16424c);--sea2:light-dark(#3d969b,#1f5a63);--sun:#f2b53a;--coral:light-dark(#c0502f,#ff8a63);--paper:#fffaf1;--pink:#3a2418;--glass:light-dark(rgba(246,239,228,.78),rgba(20,26,31,.78));--glassb:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.08));--out:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);--cut:inset 0 1px 0 rgba(255,255,255,.65),0 1px 2px rgba(60,40,20,.14),0 6px 14px -4px rgba(60,40,20,.18);--terra:#b9532f;--terra2:#97401f}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -324,3 +325,97 @@ footer{color:var(--muted);font-size:14px;padding-block:28px 40px;border-top:1px 
 .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 footer .mini{margin-left:6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.pol{opacity:1}.tk{opacity:1}.fly{opacity:0}}
+
+/* ===== WORLD: papier-mâché seaside, felted cast, clay icons ===== */
+body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:700 12px/1 Figtree,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--sea)}
+.eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:currentColor;opacity:.7}
+.buddy{display:block;height:auto;pointer-events:none;user-select:none;filter:drop-shadow(0 10px 12px rgba(58,36,24,.22))}
+/* header sits on the paper sky */
+.top{position:absolute;inset:0 0 auto;z-index:4;background:none;color:var(--ink)}
+.kbtn{border-color:rgba(58,36,24,.16);background:rgba(255,250,241,.55);color:var(--ink);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.kbtn:hover{background:rgba(255,250,241,.85)}
+kbd{background:rgba(58,36,24,.08);border-bottom-color:rgba(58,36,24,.18)}
+.cta,.cta::after{background:var(--terra)}
+.cta{box-shadow:0 8px 20px -8px rgba(151,64,31,.7),inset 0 1px 0 rgba(255,255,255,.25)}
+.masc{background:var(--terra2)}
+/* cover = torn-paper coast */
+.cover{background:#efe6d8 url(world/coast.webp) 72% 100%/cover no-repeat;color:var(--ink);padding-top:calc(max(12px,env(safe-area-inset-top,0px)) + 68px);isolation:isolate}
+.cover::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(246,239,228,.92) 0,rgba(246,239,228,.7) 34%,rgba(246,239,228,0) 62%)}
+.cover .wrap{position:relative;z-index:1}
+.pill{background:rgba(58,36,24,.07);color:var(--ink)}
+.pill:hover{background:rgba(58,36,24,.13)}
+.pill i{background:var(--terra)}
+.cover h1:hover{box-shadow:0 0 0 2px rgba(58,36,24,.18)}
+.dates{opacity:1;color:var(--muted);font-weight:600}
+.lede b{color:var(--terra2)}
+.fan button{box-shadow:0 14px 26px -8px rgba(30,60,60,.55)}
+.cover .fan{margin-right:clamp(64px,10vw,150px)}
+.cv-crab{position:absolute;z-index:2;right:max(1.5vw,6px);bottom:22px;width:clamp(72px,10vw,150px);animation:bob 4.5s ease-in-out 1.2s infinite,peekin .9s var(--spring) .5s both}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+@keyframes peekin{from{transform:translateY(60px);opacity:0}}
+.torn{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:30px;display:block;fill:var(--bg);filter:drop-shadow(0 -3px 3px rgba(58,36,24,.16));z-index:3}
+@media (max-width:700px){.cover{background-position:80% 100%}.cover::before{background:linear-gradient(180deg,rgba(246,239,228,.94) 0,rgba(246,239,228,.82) 45%,rgba(246,239,228,0) 75%)}.cv-crab{bottom:22px}}
+/* filters: clay icons */
+.clay{width:20px;height:auto;display:inline-block;vertical-align:-4px;margin-right:6px;filter:drop-shadow(0 2px 2px rgba(58,36,24,.18));transition:transform .4s var(--spring)}
+.seg button:hover .clay,.seg button[aria-pressed=true] .clay{transform:rotate(-8deg) scale(1.12)}
+/* days: one felted friend peeks up when the day scrolls in */
+.peek{position:absolute;right:330px;bottom:-6px;width:64px;transform:translateY(110%) rotate(6deg);transition:transform .8s var(--spring) .15s;filter:drop-shadow(0 4px 6px rgba(58,36,24,.2))}
+.day.seen .peek{transform:translateY(38%) rotate(-3deg)}
+.day>summary:hover .peek{transform:translateY(18%) rotate(4deg)}
+.day:nth-child(odd)>summary{background:linear-gradient(90deg,transparent,rgba(61,150,155,.05) 60%,transparent)}
+@media (max-width:900px){.peek{right:110px;width:54px}}
+@media (max-width:600px){.peek{right:58px;width:48px}}
+.empty.big{flex-direction:column;align-items:center;text-align:center;padding:40px 0}
+.empty.big p{margin:0;max-width:44ch}
+.em-b{width:110px;animation:bob 4.5s ease-in-out infinite}
+/* cast: a paper beach where the whole band lines up */
+.castban{position:relative;border-radius:28px;overflow:hidden;background:#f2d4c6 url(world/beach.webp) center 80%/cover;padding:clamp(22px,4vw,40px);min-height:330px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--cut)}
+.castban::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,244,236,.82),rgba(255,244,236,.2) 55%,transparent)}
+.castban>*{position:relative}
+.castban .sub{color:#6a4a3a}
+.castban h2,.castban .eyebrow{color:#3a2418}
+.band{display:flex;align-items:flex-end;justify-content:center;gap:clamp(0px,1vw,10px);margin-top:16px}
+.band .buddy{height:clamp(70px,11vw,132px);width:auto;animation:hop .7s var(--spring) both;animation-delay:calc(.25s + var(--i)*.08s)}
+@keyframes hop{from{transform:translateY(40px) scale(.8);opacity:0}}
+.star{background:var(--sea) url(world/coast.webp) 70% 80%/cover;padding-top:22px;overflow:visible;margin-top:44px}
+.star::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(20,72,80,.92),rgba(20,72,80,.62))}
+.star>*{position:relative}
+.st-b{position:absolute!important;right:10px;top:-58px;width:clamp(110px,14vw,150px);z-index:2;animation:bob 5s ease-in-out infinite}
+.star .prints{max-width:72%}
+.role{position:relative;padding-top:16px;background:var(--paper);box-shadow:var(--cut);overflow:visible;margin-top:26px;transition:transform .4s var(--spring)}
+.role:hover{transform:translateY(-3px) rotate(-.6deg)}
+.ro-b{position:absolute;right:8px;top:-34px;height:78px;width:auto;transition:transform .45s var(--spring)}
+.role:hover .ro-b{transform:translateY(-6px) rotate(-6deg)}
+.role strong{padding-right:52px}
+/* create: the gull guards the drop zone */
+.drop{position:relative;background:var(--paper);border-color:color-mix(in srgb,var(--terra) 45%,transparent);padding-right:clamp(20px,24%,120px)}
+.dr-b{position:absolute;right:10px;bottom:6px;width:clamp(64px,18%,96px);transition:transform .5s var(--spring)}
+.drop:hover .dr-b,.over .dr-b{transform:translateY(-8px) rotate(-6deg)}
+.stage{background:#f2d4c6 url(world/beach.webp) center 70%/cover}
+.acc{background:var(--paper)}
+/* footer: the village at night, owl on watch */
+footer.night{position:relative;border:0;margin-top:56px;padding:64px 0 max(36px,env(safe-area-inset-bottom,0px));color:#f3ebdf;background:#16313b url(world/night.webp) center 40%/cover}
+footer.night::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,32,40,.88),rgba(14,32,40,.55) 60%,rgba(14,32,40,.2))}
+footer.night .top-edge{position:absolute;top:-1px;left:0;width:100%;height:30px;fill:var(--bg);z-index:1}
+.fgrid{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+#footx{max-width:58ch}
+#footx p{margin:0 0 12px}
+footer .eyebrow{color:#f2b53a}
+.ftitle{font:800 clamp(24px,3vw,34px)/1.1 Fraunces,Georgia,serif}
+footer .mini{margin-left:0;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.2)}
+.ft-b{width:clamp(80px,11vw,130px);flex:none;margin-bottom:-12px}
+@media (max-width:560px){.ft-b{position:absolute;right:12px;top:-118px;width:74px}}
+/* night mode: the paper coast turns into the village at night */
+@media (prefers-color-scheme:dark){
+ .cover{background-image:url(world/night.webp);background-position:60% 50%;color:#f3ebdf}
+ .cover::before{background:linear-gradient(90deg,rgba(14,26,32,.9),rgba(14,26,32,.6) 40%,rgba(14,26,32,.1) 70%)}
+ .top{color:#f3ebdf}.kbtn{background:rgba(14,26,32,.5);color:#f3ebdf;border-color:rgba(255,255,255,.15)}
+ .pill{background:rgba(255,255,255,.1);color:#f3ebdf}.dates{color:#c9bfb2}.lede b{color:#f2b53a}
+ .eyebrow{color:#7cc3c7}.castban .eyebrow{color:#2c7a80}
+ .role,.drop,.acc{background:var(--bg2)}
+ @media (max-width:700px){.cover::before{background:linear-gradient(180deg,rgba(14,26,32,.92),rgba(14,26,32,.75) 50%,rgba(14,26,32,.15))}}
+}
+@media (prefers-reduced-motion:reduce){.peek{transform:translateY(38%)}}
+.send{background:var(--terra);color:#fff;box-shadow:0 6px 16px -6px rgba(151,64,31,.6)}
+.send:hover{background:var(--terra2)}

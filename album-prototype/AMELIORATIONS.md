@@ -173,3 +173,27 @@ python3 -m http.server 8080 &
 node tests/smoke.cjs http://localhost:8080            # ou l'adresse Vercel
 node tests/smoke.cjs http://localhost:8080 export.zip # avec un vrai export
 ```
+
+## Identité : « un monde, pas une refonte »
+
+Même mise en page, mais l'album a maintenant son univers : un bord de mer en papier mâché.
+
+- **Décors en papier déchiré** : la côte en couverture, la plage pour la Distribution et la création, le village de nuit en pied de page et en mode sombre.
+- **Une bande de 7 animaux en feutrine**, un par rôle :
+  - crabe : photographe ;
+  - poulpe : caméra embarquée ;
+  - loutre : roi des vocaux ;
+  - mouette : moulin à paroles ;
+  - hibou : garde de nuit ;
+  - coq : réveil du groupe ;
+  - phoque : public conquis.
+- **Les personnages sont glissés dans la page** :
+  - le crabe photographie les polaroïds de la couverture ;
+  - un animal pointe la tête à chaque jour qui apparaît au défilement ;
+  - la mouette garde la zone de dépôt ;
+  - le hibou veille dans le pied de page ;
+  - le phoque et le hibou accompagnent les écrans vides.
+- **Icônes en pâte à modeler** dans les filtres (photos, vidéos, vocaux, messages).
+- **Palette papier** : crème, terre cuite pour les actions, mer turquoise et grain de papier.
+
+Images générées avec Magnific, puis détourées ; elles sont rangées dans `world/`.

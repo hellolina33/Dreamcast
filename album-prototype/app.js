@@ -143,6 +143,12 @@ function roles(s){
  const R=[['photo','Photographe du groupe',n=>plural(n,'photo','photos')],['video','Caméra embarquée',n=>plural(n,'vidéo','vidéos')],['audio','Roi des vocaux',n=>plural(n,'note vocale','notes vocales')],['msg','Moulin à paroles',n=>plural(n,'message','messages')],['night','Garde de nuit',n=>plural(n,'message','messages')+' après minuit'],['morning','Réveil du groupe',n=>plural(n,'message','messages')+' avant 9 h'],['laugh','Public conquis',n=>plural(n,'fou rire écrit','fous rires écrits')]];
  return R.map(([k,l,f])=>{const w=A.people.slice().sort((a,b)=>s[b][k]-s[a][k])[0];return w&&s[w][k]?{k,who:w,l,f:f(s[w][k])}:null}).filter(Boolean);
 }
+const BUD={crab:[520,457],octopus:[499,520],otter:[309,520],gull:[391,520],owl:[340,520],rooster:[376,520],seal:[465,520]};
+const CAST={photo:'crab',video:'octopus',audio:'otter',msg:'gull',night:'owl',morning:'rooster',laugh:'seal'};
+const PEEK=['gull','seal','rooster','otter','octopus','crab','owl'];
+function buddy(n,cls=''){const[w,h]=BUD[n];return `<img class="buddy ${cls}" src="world/${n}.webp" width="${w}" height="${h}" alt="" aria-hidden="true" loading="lazy" decoding="async">`}
+function torn(seed=1){let d='M0 40 L0 22';for(let x=0;x<=1440;x+=18){const r=Math.sin(x*12.9898+seed*78.233)*43758.5453;d+=` L${x} ${(14+(r-Math.floor(r))*14).toFixed(1)}`}return `<svg class="torn" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L1440 40Z"/></svg>`}
+const ICO=k=>`<img class="clay" src="world/i-${k}.webp" width="152" height="160" alt="" aria-hidden="true">`;
 function sentence(){
  const n=k=>A.flat.filter(m=>m.kind===k).length;const ph=A.flat.filter(m=>m.kind==='photo').slice(0,3);
  const parts=[];
@@ -162,17 +168,18 @@ function renderCover(){
  const fan=pics.slice(0,6),nF=fan.length;
  $('#cover').innerHTML=`<div class="wrap">
   ${A.demo?`<button class="pill" data-tab="create"><i></i>Album d'exemple · crée le tien →</button><br>`:''}
+  <p class="eyebrow">Souvenirs de vacances</p>
   <h1 id="ttl" contenteditable="true" spellcheck="false" title="Clique pour renommer" aria-label="Titre de l'album, modifiable">${esc(title)}</h1>
   <div class="dates">${first?(first.getTime()===last.getTime()?fmtD(first):'Du '+fmtD(first)+' au '+fmtD(last)):'Aucun message sur cette période'}</div>
   ${A.days.length?`<p class="lede">${sentence()}</p>`:''}
   ${nF?`<div class="fan">${fan.map((m,i)=>`<button data-open="${FLAT.indexOf(m)}" aria-label="Ouvrir : ${esc(capOf(m)||m.who)}" style="--x:${nF===1?50:14+i*(72/(nF-1))}%;--y:${i%2?20:0}px;--r:${(i%2?4:-5)+(i-nF/2)}deg;--d:${i*.08}s">${thumbUrl(m)?`<img src="${m.file.url}" alt="">`:`<video src="${m.file.url}#t=0.1" muted playsinline preload="metadata"></video>`}<span>${esc(capOf(m)||m.who)}</span></button>`).join('')}</div>`:'<div style="height:70px"></div>'}
  </div>
- <svg class="waves" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C240 6 420 54 720 30 S1200 8 1440 28 V64 H0Z" fill="#0e7396" opacity=".55"/><path d="M0 42 C260 22 480 62 760 40 S1220 24 1440 40 V64 H0Z" fill="#9fd3e0" opacity=".45"/><path d="M0 52 C300 38 520 66 800 50 S1240 40 1440 52 V64 H0Z" style="fill:var(--bg)"/></svg>`;
+ ${buddy('crab','cv-crab')}${torn(3)}`;
 }
 function renderFilters(){
  const hid=hidden();const allOpen=A.days.length&&$$('.day').length===A.days.length&&$$('.day').every(d=>d.open);
  $('#fl').hidden=tab!=='album';
- $('#fl').innerHTML=`<div class="seg" id="seg" role="group" aria-label="Type de souvenirs"><span class="ind" aria-hidden="true"></span>${[['all','Tout'],['photo','Photos'],['video','Vidéos'],['audio','Vocaux'],['quote','Messages']].map(([k,l])=>`<button data-type="${k}" aria-pressed="${filt.type===k}">${l}</button>`).join('')}</div>
+ $('#fl').innerHTML=`<div class="seg" id="seg" role="group" aria-label="Type de souvenirs"><span class="ind" aria-hidden="true"></span>${[['all','Tout'],['photo','Photos'],['video','Vidéos'],['audio','Vocaux'],['quote','Messages']].map(([k,l])=>`<button data-type="${k}" aria-pressed="${filt.type===k}">${k==='all'?'':ICO(k==='quote'?'msg':k)}${l}</button>`).join('')}</div>
  <div class="faces" role="group" aria-label="Personnes">${A.people.map(p=>`<button class="face${filt.who.size&&!filt.who.has(p)?' off':''}" data-who="${esc(p)}" aria-pressed="${filt.who.has(p)}" title="${esc(p)}" aria-label="Filtrer : ${esc(p)}" style="background:${A.col[p]}">${ini(p)}</button>`).join('')}</div>
  <span class="fr">${filt.who.size?`<button class="mini" id="allp">Tout le monde</button>`:''}${hid.length?`<button class="mini" id="unhide">Réafficher ${hid.length} retiré${hid.length>1?'s':''}</button>`:''}<button class="mini" id="foldall">${allOpen?'Tout replier':'Tout déplier'}</button>${FLAT.length?`<button class="mini" id="slides">▶ Diaporama</button>`:''}</span>`;
  slide('#seg','[aria-pressed=true]');
@@ -183,12 +190,12 @@ function dayBody(d){
 }
 function renderAlbum(){
  const open=store.get(K('open'),[0]);
- if(!A.days.length){$('#t-album').innerHTML='<p class="empty big">Aucun message sur cette période. Change les dates dans « Créer le mien », réglages de l\'album.</p>';return}
+ if(!A.days.length){$('#t-album').innerHTML=`<div class="empty big">${buddy('owl','em-b')}<p>Aucun message sur cette période. Change les dates dans « Créer le mien », réglages de l'album.</p></div>`;return}
  const anyVisible=A.days.some(d=>d.moments.some(mo=>mo.items.some(visible)));
- $('#t-album').innerHTML=(anyVisible?'':'<p class="empty big">Aucun souvenir ne correspond à ces filtres. <button class="mini" id="reset">Tout afficher</button></p>')+A.days.map((d,i)=>{
+ $('#t-album').innerHTML=(anyVisible?'':`<div class="empty big">${buddy('seal','em-b')}<p>Aucun souvenir ne correspond à ces filtres.</p><button class="mini" id="reset">Tout afficher</button></div>`)+A.days.map((d,i)=>{
   const media=d.moments.flatMap(mo=>mo.items.filter(x=>x.att&&x.kind!=='sticker'&&visible(x)));
   const th=media.filter(m=>thumbUrl(m)&&m.kind!=='audio').slice(0,4);const o=open.includes(i);
-  return `<details class="day" id="jour-${i+1}" data-d="${i}"${o?' open':''}><summary><span class="dn">Jour ${i+1}</span><span class="dm"><b>${fmtD(d.date)}</b><span>${plural(media.length,'souvenir','souvenirs')} · ${plural(d.n,'message','messages')}</span></span><span class="sumr"><span class="thumbs">${th.map(m=>`<img src="${m.file.url}" alt="" loading="lazy" style="--r:${rot(m)*2}deg">`).join('')}</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></span><span class="stamp" aria-hidden="true">${d.date.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span></summary>
+  return `<details class="day" id="jour-${i+1}" data-d="${i}"${o?' open':''}><summary><span class="dn">Jour ${i+1}</span><span class="dm"><b>${fmtD(d.date)}</b><span>${plural(media.length,'souvenir','souvenirs')} · ${plural(d.n,'message','messages')}</span></span><span class="sumr"><span class="thumbs">${th.map(m=>`<img src="${m.file.url}" alt="" loading="lazy" style="--r:${rot(m)*2}deg">`).join('')}</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></span>${buddy(PEEK[i%PEEK.length],'peek')}<span class="stamp" aria-hidden="true">${d.date.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span></summary>
   <div class="dbody">${o?dayBody(d):''}</div></details>`}).join('');
  $$('.day').forEach(el=>{dayObs.observe(el);el.addEventListener('toggle',()=>{const i=+el.dataset.d;const b=el.querySelector('.dbody');if(el.open&&!b.innerHTML)b.innerHTML=dayBody(A.days[i]);const o=new Set(store.get(K('open'),[0]));el.open?o.add(i):o.delete(i);store.set(K('open'),[...o]);const f=$('#foldall');if(f)f.textContent=$$('.day').every(d=>d.open)?'Tout replier':'Tout déplier'})});
 }
@@ -206,9 +213,9 @@ function renderCast(){
  const em={};live.forEach(m=>{for(const e of (m.text.match(/\p{Extended_Pictographic}/gu)||[]))em[e]=(em[e]||0)+1});const tops=Object.entries(em).sort((a,b)=>b[1]-a[1]).slice(0,8);
  const names=new Set(A.people.flatMap(p=>norm(p).split(/[^a-z0-9]+/)));const wd={};live.forEach(m=>{if(m.att)return;for(const w of norm(m.text).replace(/https?:\S+/g,'').split(/[^a-z0-9]+/)){if(w.length<4||STOP.has(w)||names.has(w)||/^\d+$/.test(w))continue;wd[w]=(wd[w]||0)+1}});const words=Object.entries(wd).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,14);const wm=words[0]?.[1]||1;
  const dm=Math.max(1,...A.days.map(d=>d.n));
- $('#t-cast').innerHTML=`<h2>Qui a fait l'album ?</h2><p class="sub">Calculé à partir de ce que chacun a envoyé pendant le séjour.</p>
- <div class="castg">${star?`<div class="star"><div class="av" style="background:${A.col[star.who]}">${ini(star.who)}</div><span>${star.l}</span><strong>${esc(star.who)}</strong><em>${star.f}</em>${sp.length?`<div class="prints">${sp.map(m=>`<img src="${m.file.url}" alt="" style="--r:${rot(m)*2}deg">`).join('')}</div>`:''}</div>`:''}
- <div class="roles">${R.slice(1).map(r=>`<div class="role"><div class="av" style="background:${A.col[r.who]}">${ini(r.who)}</div><span>${r.l}</span><strong>${esc(r.who)}</strong><em>${r.f}</em></div>`).join('')}</div></div>
+ $('#t-cast').innerHTML=`<div class="castban"><div class="cbt"><p class="eyebrow">La distribution</p><h2>Qui a fait l'album ?</h2><p class="sub">Sept rôles, calculés à partir de ce que chacun a envoyé pendant le séjour.</p></div><div class="band" aria-hidden="true">${R.map((r,i)=>buddy(CAST[r.k],'pop').replace('class="buddy','style="--i:'+i+'" class="buddy')).join('')}</div></div>
+ <div class="castg">${star?` <div class="star">${buddy(CAST[star.k],'st-b')}<div class="av" style="background:${A.col[star.who]}">${ini(star.who)}</div><span>${star.l}</span><strong>${esc(star.who)}</strong><em>${star.f}</em>${sp.length?`<div class="prints">${sp.map(m=>`<img src="${m.file.url}" alt="" style="--r:${rot(m)*2}deg">`).join('')}</div>`:''}</div>`:''}
+ <div class="roles">${R.slice(1).map(r=>`<div class="role">${buddy(CAST[r.k],'ro-b')}<div class="av" style="background:${A.col[r.who]}">${ini(r.who)}</div><span>${r.l}</span><strong>${esc(r.who)}</strong><em>${r.f}</em></div>`).join('')}</div></div>
  <div class="facts">${busiest?`<div><b>Le jour le plus bavard</b><span>${fmtD(busiest.date)}, ${plural(busiest.n,'message','messages')}</span></div>`:''}${bestMo&&bestMo.n?`<div><b>Le moment le plus photographié</b><span>${fmtD(bestMo.d.date)}, ${partOfDay(bestMo.mo.start).toLowerCase()} : ${plural(bestMo.n,'souvenir','souvenirs')}</span></div>`:''}<div><b>L'heure la plus animée</b><span>entre ${peak} h et ${(peak+1)%24} h</span></div>${A.noMedia?`<div><b>Export sans médias</b><span>Refais l'export avec « joindre les médias ».</span></div>`:''}</div>
  <div class="share"><div><h3>Souvenirs envoyés</h3><div class="rows">${rows('media',maxM)}</div></div><div><h3>Messages écrits</h3><div class="rows">${rows('msg',maxT)}</div></div></div>
  <div class="share"><div><h3>Le groupe heure par heure</h3><div class="hours" role="img" aria-label="Messages par heure, pic entre ${peak} h et ${(peak+1)%24} h">${hours.map((v,h)=>`<i style="height:${Math.max(2,v/hm*100)}%" class="${h===peak?'pk':''}" title="${h} h : ${v}"></i>`).join('')}</div><div class="hax"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div></div>
