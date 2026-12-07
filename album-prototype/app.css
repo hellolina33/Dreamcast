@@ -190,13 +190,13 @@ h2{font-size:clamp(28px,3.6vw,40px)}
 .bub{background:#fff;color:#1d1a17;border-radius:10px 10px 10px 3px;padding:6px 9px;font-size:12px;margin-bottom:8px;width:max-content;max-width:100%;box-shadow:0 1px 1px rgba(0,0,0,.1)}
 .bub.me{background:#d9fdd3;margin-left:auto;border-radius:10px 10px 3px 10px}
 .bub.att{padding:4px;width:62%}
-.bub.att div{aspect-ratio:4/3;border-radius:7px;background:linear-gradient(#3fb2ea,#c9f0ff 55%,#26c4d6 56%,#0b88a6)}
+.bub.att div{aspect-ratio:4/3;border-radius:7px;background:#cfe3ea url(world/p-cliff.webp) center/cover}
 .bub.vx{display:flex;gap:2px;align-items:center;height:28px}
 .bub.vx i{width:2px;background:#4a5a60;border-radius:1px}
 .pol{position:absolute;right:9%;top:24px;width:34%;background:var(--paper);padding:6px 6px 26px;box-shadow:0 10px 20px -6px rgba(60,40,20,.35);transform:rotate(4deg)}
-.pol div{aspect-ratio:4/5;background:linear-gradient(#3fb2ea,#c9f0ff 55%,#26c4d6 56%,#0b88a6)}
+.pol div{aspect-ratio:4/5;background:#cfe3ea url(world/p-cliff.webp) center/cover}
 .pol span{position:absolute;left:8px;bottom:3px;font:600 17px Caveat,cursive;color:#1d2a30}
-.fly{position:absolute;left:9%;top:76px;width:27%;aspect-ratio:4/3;border-radius:7px;background:linear-gradient(#3fb2ea,#c9f0ff 55%,#26c4d6 56%,#0b88a6);animation:fly 5s var(--out) infinite}
+.fly{position:absolute;left:9%;top:76px;width:27%;aspect-ratio:4/3;border-radius:7px;background:#cfe3ea url(world/p-cliff.webp) center/cover;animation:fly 5s var(--out) infinite}
 .pol{animation:pol 5s var(--out) infinite}
 .pol span{animation:ink 5s linear infinite}
 .tk{position:absolute;right:6%;bottom:22px;width:40%;height:38px;border-radius:10px;background:var(--sea);display:flex;align-items:center;gap:2px;padding:0 10px;animation:tk 5s var(--spring) infinite}
@@ -717,3 +717,6 @@ body[data-view=landing] #palbtn,body[data-view=app] .lnav{display:none}
 }
 a.brand{color:inherit;text-decoration:none}
 .final .final-g{width:min(1140px,calc(100% - 2*max(5vw,16px)));margin-inline:auto}
+@media (max-width:860px){.ftv{position:relative;top:auto;min-height:0}}
+.mp img,.pl img,.pgg img,.pl1 img,.cap-in.rot img{height:auto}
+.pgg img{height:100%}

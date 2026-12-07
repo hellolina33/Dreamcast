@@ -1,4 +1,4 @@
-const V='album-v4';
+const V='album-v5';
 const SHELL=['/','/app.css','/app.js','/vendor/jszip.min.js','/manifest.webmanifest','/icon.svg','/icon-192.png','/world/coast.webp','/world/crab.webp','/world/i-photo.webp','/world/i-video.webp','/world/i-audio.webp','/world/i-msg.webp','/world/i-star.webp','/world/i-place.webp','/world/beach.webp','/world/night.webp','/world/owl.webp','/world/gull.webp','/world/otter.webp','/world/seal.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='shared-files').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
