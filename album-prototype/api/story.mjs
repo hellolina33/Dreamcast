@@ -1,44 +1,33 @@
-// Album de groupe : the trip story, written by Claude.
+// Album de groupe : the trip story, written by Gemini (same setup as The Unfinished project).
+// The key lives only in the GEMINI_API_KEY environment variable, server side.
 // Receives only text: messages already pseudonymised in the browser (P1, P2…),
 // never photos, videos or voice notes. Nothing is stored.
-// Route 1: ANTHROPIC_API_KEY set → Anthropic Messages API directly.
-// Route 2: otherwise Vercel AI Gateway (AI_GATEWAY_API_KEY or the deployment's OIDC token).
-const GATEWAY = 'https://ai-gateway.vercel.sh/v1/chat/completions';
-const GW_MODEL = 'anthropic/claude-haiku-5.5';
-const ANTHROPIC = 'https://api.anthropic.com/v1/messages';
-const AN_MODEL = 'claude-haiku-5-5';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const MAX_IN = 60000;
+const DAILY_CAP = parseInt(process.env.DAILY_CAP || '300', 10);
 const hits = new Map();
+let day = '', dayCount = 0;
 
 class Off extends Error {}
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-const route = request => process.env.ANTHROPIC_API_KEY ? 'anthropic' : (process.env.AI_GATEWAY_API_KEY || request.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN) ? 'gateway' : '';
 
-async function ask(request, system, user, max_tokens) {
-  if (route(request) === 'anthropic') {
-    const r = await fetch(ANTHROPIC, {
-      method: 'POST',
-      headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: AN_MODEL, max_tokens, system, messages: [{ role: 'user', content: user }] })
-    });
-    const t = await r.text();
-    if (r.status === 401 || r.status === 403) throw new Off('anthropic ' + r.status);
-    if (!r.ok) throw new Error('anthropic ' + r.status + ' ' + t.slice(0, 200));
-    return (JSON.parse(t).content || []).map(c => c.text || '').join('');
-  }
-  const key = process.env.AI_GATEWAY_API_KEY || request.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN;
+async function ask(system, user, maxOutputTokens, asJson) {
+  const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Off('no key');
-  const messages = system ? [{ role: 'system', content: system }, { role: 'user', content: user }] : [{ role: 'user', content: user }];
-  const r = await fetch(GATEWAY, {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
     method: 'POST',
-    headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: GW_MODEL, messages, max_tokens, temperature: 0.7 })
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+      contents: [{ role: 'user', parts: [{ text: user }] }],
+      generationConfig: { ...(asJson ? { responseMimeType: 'application/json' } : {}), maxOutputTokens, temperature: 0.7 }
+    })
   });
   const t = await r.text();
-  // 401/403: no credentials, or the account has not enabled AI Gateway billing yet
-  if (r.status === 401 || r.status === 403) throw new Off('gateway ' + r.status + ' ' + t.slice(0, 160));
-  if (!r.ok) throw new Error('gateway ' + r.status + ' ' + t.slice(0, 200));
-  return JSON.parse(t).choices?.[0]?.message?.content || '';
+  if (r.status === 401 || r.status === 403) throw new Off('gemini ' + r.status);
+  if (!r.ok) throw new Error('gemini ' + r.status + ' ' + t.slice(0, 200));
+  const j = JSON.parse(t);
+  return ((j.candidates?.[0]?.content?.parts) || []).map(p => p.text || '').join('');
 }
 
 const SYSTEM = `Tu es l'auteur d'un album photo de vacances entre amis. On te donne la discussion WhatsApp du groupe, découpée en jours et en moments.
@@ -52,18 +41,21 @@ const OFF = { error: "Le récit par l'IA n'est pas encore activé sur ce site.",
 export async function POST(request) {
   const origin = request.headers.get('origin');
   if (origin && new URL(origin).host !== new URL(request.url).host) return json({ error: 'origine refusée' }, 403);
+  if (!process.env.GEMINI_API_KEY) return json(OFF, 503);
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== day) { day = today; dayCount = 0; hits.clear(); }
+  if (dayCount >= DAILY_CAP) return json({ error: "Beaucoup de récits aujourd'hui. Réessaie demain." }, 429);
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'x';
   const now = Date.now(), h = (hits.get(ip) || []).filter(t => now - t < 3600e3);
   if (h.length >= 12) return json({ error: 'Trop de demandes. Réessaie dans une heure.' }, 429);
-  hits.set(ip, [...h, now]);
   let body;
   try { body = await request.json(); } catch { return json({ error: 'requête illisible' }, 400); }
   const text = String(body?.text || '');
   if (text.length < 40) return json({ error: 'discussion trop courte' }, 400);
   if (text.length > MAX_IN) return json({ error: 'discussion trop longue' }, 413);
-  if (!route(request)) return json(OFF, 503);
+  hits.set(ip, [...h, now]); dayCount++;
   try {
-    const out = await ask(request, SYSTEM, text, 4000);
+    const out = await ask(SYSTEM, text, 6000, true);
     const m = out.match(/\{[\s\S]*\}/);
     const story = JSON.parse(m ? m[0] : out);
     return json({ story });
@@ -75,12 +67,12 @@ export async function POST(request) {
 
 export async function GET(request) {
   const url = new URL(request.url);
-  if (!url.searchParams.has('check')) return json({ ok: true, route: route(request) || 'none' });
-  if (!route(request)) return json({ ok: false, route: 'none' }, 503);
+  if (!url.searchParams.has('check')) return json({ ok: true, ready: !!process.env.GEMINI_API_KEY, model: MODEL });
+  if (!process.env.GEMINI_API_KEY) return json({ ok: false, ready: false }, 503);
   try {
-    const out = await ask(request, '', 'Réponds juste: ok', 5);
-    return json({ ok: true, route: route(request), sample: out.slice(0, 20) });
+    const out = await ask('', 'Réponds juste: ok', 20, false);
+    return json({ ok: true, model: MODEL, sample: out.slice(0, 20) });
   } catch (e) {
-    return json({ ok: false, route: route(request), off: e instanceof Off, detail: String(e.message).slice(0, 300) }, e instanceof Off ? 503 : 502);
+    return json({ ok: false, model: MODEL, off: e instanceof Off, detail: String(e.message).slice(0, 300) }, e instanceof Off ? 503 : 502);
   }
 }
