@@ -197,3 +197,14 @@ Même mise en page, mais l'album a maintenant son univers : un bord de mer en pa
 - **Palette papier** : crème, terre cuite pour les actions, mer turquoise et grain de papier.
 
 Images générées avec Magnific, puis détourées ; elles sont rangées dans `world/`.
+
+## Accueil, récit IA et livre photo
+
+- **Une vraie page d'accueil** au lieu d'une démo lancée d'office. La promesse est dans le titre, avec des visuels animés dans la phrase (photos qui défilent, vocal qui bouge). Quatre preuves courtes suivent, chacune avec sa micro-animation. L'album d'exemple ne s'ouvre que si on le demande.
+- **« Comment ça marche » en 3 étapes animées** : le menu WhatsApp, le .zip déposé, puis l'album qui se construit. Les étapes avancent seules avec une barre de progression ; un clic reprend la main.
+- **Vitrine des fonctionnalités** : à gauche les onglets, à droite un aperçu vivant (jour type, vocal, récit IA tapé en direct, distribution, livre qui se tourne). Elle tourne seule tant que le visiteur n'a rien choisi.
+- **Bandeau confidentialité et FAQ** (8 questions, une réponse ouverte à la fois), puis un dernier appel à l'action.
+- **Bouton principal** : fond neutre brun-noir, reflet métallique qui circule en boucle, mascotte qui saute au survol, texte qui change.
+- **Récit écrit par l'IA** (Claude Haiku via Vercel AI Gateway, fonction `api/story.mjs`) : titre, résumé, un texte et un titre par jour, un nom pour chaque moment. L'IA ne reçoit que le texte, avec les prénoms remplacés par P1, P2… : jamais les médias. Le consentement est demandé avant le premier envoi, le serveur limite à 12 demandes par heure et ne garde rien. Les titres modifiés à la main restent prioritaires.
+- **Livre photo PDF / impression** : une couverture, puis une page par jour avec le récit, les photos légendées, les répliques et les vocaux. On l'obtient par « Enregistrer au format PDF » dans la fenêtre d'impression.
+- **Allègement** : les personnages qui dépassaient de chaque jour et les tampons ont été retirés, le diaporama est passé dans les actions de la couverture, et les réglages sont rangés en 3 onglets (Période, Sauvegarde, Données).

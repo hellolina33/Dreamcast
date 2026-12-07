@@ -95,14 +95,19 @@ function setAlbum(parsed,files,title,demo){
  const probe=build(parsed,files,title);
  const r=store.get('va:'+probe.id+':range',null);
  A=r?build(parsed,files,title,[new Date(r[0]),new Date(r[1])]):probe;A.demo=!!demo;
- filt={who:new Set(),type:'all'};render();setTab('album');fillSettings();
+ filt={who:new Set(),type:'all'};render();setTab('album');fillSettings();view('app');
+ const h=demo?'#exemple':'#album';if(!/^#jour-/.test(location.hash)&&location.hash!==h)history.pushState(null,'',h);
 }
+function view(v){if(document.body.dataset.view===v)return;document.body.dataset.view=v;$('#landing').hidden=v!=='landing';$('#app').hidden=v!=='app';
+ const g=$('#demo');if(g)g.innerHTML=A&&!A.demo?'Revenir à mon album <span aria-hidden="true">→</span>':'Voir un album d\'exemple <span aria-hidden="true">→</span>';
+ scrollTo(0,0);if(v==='app')requestAnimationFrame(()=>{slide('#tl','[aria-selected=true]');slide('#seg','[aria-pressed=true]')})}
 
 /* ---------- curation state ---------- */
 const hidden=()=>store.get(K('hidden'),[]);
 const favs=()=>store.get(K('fav'),[]);
 const capOf=m=>{const c=store.get(K('caps'),{});return c[m.att]!=null?c[m.att]:(m.cap||'')};
-const moTitle=mo=>store.get(K('mt'),{})[mo.key]||partOfDay(mo.start);
+const AI=()=>store.get(K('ai'),null);
+const moTitle=mo=>store.get(K('mt'),{})[mo.key]||AI()?.moments?.[mo.key]||partOfDay(mo.start);
 function visible(m){if(m.att&&hidden().includes(m.att))return false;if(filt.who.size&&!filt.who.has(m.who))return false;
  const k=m.place?'quote':m.att?(m.kind==='sticker'?'quote':m.kind):'quote';return filt.type==='all'||filt.type===k}
 
@@ -161,17 +166,18 @@ function sentence(){
 }
 function renderCover(){
  const first=A.days[0]?.date,last=A.days.at(-1)?.date;
- const title=store.get(K('title'),A.title);
+ const title=store.get(K('title'),AI()?.title||A.title);
  const fv=favs();const pool=A.flat.filter(m=>m.kind!=='audio'&&visible(m));
  const pics=pool.filter(m=>fv.includes(m.att));
  for(const d of A.days){if(pics.length>=6)break;const c=pool.filter(m=>m.day===d&&!pics.includes(m)).sort((a,b)=>(capOf(b)?1:0)-(capOf(a)?1:0))[0];if(c)pics.push(c)}
  const fan=pics.slice(0,6),nF=fan.length;
  $('#cover').innerHTML=`<div class="wrap">
-  ${A.demo?`<button class="pill" data-tab="create"><i></i>Album d'exemple · crée le tien →</button><br>`:''}
+  ${A.demo?`<button class="pill" id="pickx"><i></i>Album d'exemple · crée le tien →</button><br>`:''}
   <p class="eyebrow">Souvenirs de vacances</p>
   <h1 id="ttl" contenteditable="true" spellcheck="false" title="Clique pour renommer" aria-label="Titre de l'album, modifiable">${esc(title)}</h1>
   <div class="dates">${first?(first.getTime()===last.getTime()?fmtD(first):'Du '+fmtD(first)+' au '+fmtD(last)):'Aucun message sur cette période'}</div>
   ${A.days.length?`<p class="lede">${sentence()}</p>`:''}
+  ${A.days.length?`<div class="acts">${FLAT.length?`<button class="act" id="slides2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>Diaporama</button>`:''}<button class="act" id="printb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M8 14h8v6H8z"/></svg>Livre photo · PDF</button><button class="act ai" id="aib2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/></svg>${AI()?'Récit écrit':'Écrire le récit'}</button></div>`:''}
   ${nF?`<div class="fan">${fan.map((m,i)=>`<button data-open="${FLAT.indexOf(m)}" aria-label="Ouvrir : ${esc(capOf(m)||m.who)}" style="--x:${nF===1?50:14+i*(72/(nF-1))}%;--y:${i%2?20:0}px;--r:${(i%2?4:-5)+(i-nF/2)}deg;--d:${i*.08}s">${thumbUrl(m)?`<img src="${m.file.url}" alt="">`:`<video src="${m.file.url}#t=0.1" muted playsinline preload="metadata"></video>`}<span>${esc(capOf(m)||m.who)}</span></button>`).join('')}</div>`:'<div style="height:70px"></div>'}
  </div>
  ${buddy('crab','cv-crab')}${torn(3)}`;
@@ -181,23 +187,26 @@ function renderFilters(){
  $('#fl').hidden=tab!=='album';
  $('#fl').innerHTML=`<div class="seg" id="seg" role="group" aria-label="Type de souvenirs"><span class="ind" aria-hidden="true"></span>${[['all','Tout'],['photo','Photos'],['video','Vidéos'],['audio','Vocaux'],['quote','Messages']].map(([k,l])=>`<button data-type="${k}" aria-pressed="${filt.type===k}">${k==='all'?'':ICO(k==='quote'?'msg':k)}${l}</button>`).join('')}</div>
  <div class="faces" role="group" aria-label="Personnes">${A.people.map(p=>`<button class="face${filt.who.size&&!filt.who.has(p)?' off':''}" data-who="${esc(p)}" aria-pressed="${filt.who.has(p)}" title="${esc(p)}" aria-label="Filtrer : ${esc(p)}" style="background:${A.col[p]}">${ini(p)}</button>`).join('')}</div>
- <span class="fr">${filt.who.size?`<button class="mini" id="allp">Tout le monde</button>`:''}${hid.length?`<button class="mini" id="unhide">Réafficher ${hid.length} retiré${hid.length>1?'s':''}</button>`:''}<button class="mini" id="foldall">${allOpen?'Tout replier':'Tout déplier'}</button>${FLAT.length?`<button class="mini" id="slides">▶ Diaporama</button>`:''}</span>`;
+ <span class="fr">${filt.who.size?`<button class="mini" id="allp">Tout le monde</button>`:''}${hid.length?`<button class="mini" id="unhide">Réafficher ${hid.length} retiré${hid.length>1?'s':''}</button>`:''}<button class="mini" id="foldall">${allOpen?'Tout replier':'Tout déplier'}</button></span>`;
  slide('#seg','[aria-pressed=true]');
 }
 function dayBody(d){
+ const ai=AI()?.days?.find(x=>x.day===A.days.indexOf(d)+1);
  const mos=d.moments.map(mo=>({mo,items:mo.items.filter(visible)})).filter(x=>x.items.length);
  return mos.length?mos.map(({mo,items})=>{let done=false;return `<div class="mo"><h3><span class="mt" contenteditable="true" spellcheck="false" data-mk="${mo.key}" aria-label="Titre du moment, modifiable">${esc(moTitle(mo))}</span><span>${fmtT(mo.start)}${mo.end-mo.start>60e3?' – '+fmtT(mo.end):''}</span></h3><div class="grid">${items.map(m=>{const big=!done&&m.att&&['photo','video'].includes(m.kind)&&items.length>3;if(big)done=true;return card(m,big)}).join('')}</div></div>`}).join(''):'<p class="empty">Rien pour ce filtre ce jour-là.</p>';
 }
+function dayStory(d){const ai=AI()?.days?.find(x=>x.day===A.days.indexOf(d)+1);return ai?.story?`<p class="dstory"><span class="aib">✦ IA</span>${esc(ai.story)}</p>`:''
+}
 function renderAlbum(){
  const open=store.get(K('open'),[0]);
- if(!A.days.length){$('#t-album').innerHTML=`<div class="empty big">${buddy('owl','em-b')}<p>Aucun message sur cette période. Change les dates dans « Créer le mien », réglages de l'album.</p></div>`;return}
+ if(!A.days.length){$('#t-album').innerHTML=`<div class="empty big">${buddy('owl','em-b')}<p>Aucun message sur cette période. Change les dates dans Réglages.</p></div>`;return}
  const anyVisible=A.days.some(d=>d.moments.some(mo=>mo.items.some(visible)));
- $('#t-album').innerHTML=(anyVisible?'':`<div class="empty big">${buddy('seal','em-b')}<p>Aucun souvenir ne correspond à ces filtres.</p><button class="mini" id="reset">Tout afficher</button></div>`)+A.days.map((d,i)=>{
+ $('#t-album').innerHTML=storyCard()+(anyVisible?'':`<div class="empty big">${buddy('seal','em-b')}<p>Aucun souvenir ne correspond à ces filtres.</p><button class="mini" id="reset">Tout afficher</button></div>`)+A.days.map((d,i)=>{
   const media=d.moments.flatMap(mo=>mo.items.filter(x=>x.att&&x.kind!=='sticker'&&visible(x)));
   const th=media.filter(m=>thumbUrl(m)&&m.kind!=='audio').slice(0,4);const o=open.includes(i);
-  return `<details class="day" id="jour-${i+1}" data-d="${i}"${o?' open':''}><summary><span class="dn">Jour ${i+1}</span><span class="dm"><b>${fmtD(d.date)}</b><span>${plural(media.length,'souvenir','souvenirs')} · ${plural(d.n,'message','messages')}</span></span><span class="sumr"><span class="thumbs">${th.map(m=>`<img src="${m.file.url}" alt="" loading="lazy" style="--r:${rot(m)*2}deg">`).join('')}</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></span>${buddy(PEEK[i%PEEK.length],'peek')}<span class="stamp" aria-hidden="true">${d.date.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span></summary>
-  <div class="dbody">${o?dayBody(d):''}</div></details>`}).join('');
- $$('.day').forEach(el=>{dayObs.observe(el);el.addEventListener('toggle',()=>{const i=+el.dataset.d;const b=el.querySelector('.dbody');if(el.open&&!b.innerHTML)b.innerHTML=dayBody(A.days[i]);const o=new Set(store.get(K('open'),[0]));el.open?o.add(i):o.delete(i);store.set(K('open'),[...o]);const f=$('#foldall');if(f)f.textContent=$$('.day').every(d=>d.open)?'Tout replier':'Tout déplier'})});
+  return `<details class="day" id="jour-${i+1}" data-d="${i}"${o?' open':''}><summary><span class="dn">Jour ${i+1}</span><span class="dm"><b>${fmtD(d.date)}</b>${AI()?.days?.[i]?.title?`<em class="dt">${esc(AI().days[i].title)}</em>`:''}<span>${plural(media.length,'souvenir','souvenirs')} · ${plural(d.n,'message','messages')}</span></span><span class="sumr"><span class="thumbs">${th.map(m=>`<img src="${m.file.url}" alt="" loading="lazy" style="--r:${rot(m)*2}deg">`).join('')}</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></span></summary>
+  <div class="dbody">${o?dayStory(d)+dayBody(d):''}</div></details>`}).join('');
+ $$('.day').forEach(el=>{dayObs.observe(el);el.addEventListener('toggle',()=>{const i=+el.dataset.d;const b=el.querySelector('.dbody');if(el.open&&!b.innerHTML)b.innerHTML=dayStory(A.days[i])+dayBody(A.days[i]);const o=new Set(store.get(K('open'),[0]));el.open?o.add(i):o.delete(i);store.set(K('open'),[...o]);const f=$('#foldall');if(f)f.textContent=$$('.day').every(d=>d.open)?'Tout replier':'Tout déplier'})});
 }
 const STOP=new Set(norm('alors aussi avec avoir avant bien cela ces cest cette comme dans des deja demain donc elle elles encore est etait etre fait faire faut ici ils jai jamais juste leur mais meme mes moi mon nous ont oui par pas peu peut plus pour quand que quel qui quoi rien sans ses son sont sur tes toi ton tous tout tous toute tres une vais vas vos votre vous yes the and that this with have just your from what will they there were been our are was for not but you all can one ouais trop bon bah ben genre mdr ptdr haha mdrrr cest jsuis faut vraiment').split(' '));
 function renderCast(){
@@ -294,6 +303,8 @@ function palItems(q){
  L.push({g:'Actions',i:'act',l:'Créer mon album',s:'Déposer un export',run:()=>$('#file').click()});
  if(FLAT.length)L.push({g:'Actions',i:'play',l:'Lancer le diaporama',s:'Plein écran, 4 s par souvenir',run:()=>startShow()});
  L.push({g:'Actions',i:'cast',l:'Voir qui a fait l\'album',s:'Distribution',run:()=>setTab('cast')});
+ L.push({g:'Actions',i:'dl',l:'Livre photo (PDF ou impression)',s:'Une page par jour',run:()=>printBook()});
+ L.push({g:'Actions',i:'act',l:AI()?'Réécrire le récit avec l\'IA':'Écrire le récit avec l\'IA',s:'Texte seulement, prénoms masqués',run:()=>askAI()});
  L.push({g:'Actions',i:'dl',l:'Sauvegarder mes réglages',s:'Légendes, réactions, commentaires',run:()=>exportBackup()});
  if(navigator.share||navigator.clipboard)L.push({g:'Actions',i:'share',l:'Partager l\'app',s:'Envoyer le lien au groupe',run:()=>shareApp()});
  if(installEvt)L.push({g:'Actions',i:'dl',l:'Installer l\'app',s:'Sur l\'écran d\'accueil',run:()=>install()});
@@ -349,7 +360,16 @@ document.addEventListener('click',e=>{
  if(t.dataset.tab){setTab(t.dataset.tab);if(t.classList.contains('pill'))$('nav.tabs').scrollIntoView({behavior:reduce?'auto':'smooth'});return}
  if(t.dataset.dc!=null){const m=FLAT[cur];const s=store.get(K(m.att),{r:{},mine:[],c:[]});s.c.splice(+t.dataset.dc,1);store.set(K(m.att),s);openLB(cur);return}
  switch(t.id){
-  case 'pick':case 'pick2':$('#file').click();return;
+  case 'pick':case 'pick2':case 'pick3':case 'pickx':$('#file').click();return;
+  case 'home':e.preventDefault();history.pushState(null,'',location.pathname);view('landing');return;
+  case 'demo':if(A&&!A.demo){view('app');history.pushState(null,'','#album')}else demo();return;
+  case 'slides2':startShow();return;
+  case 'printb':case 'printb2':printBook();return;
+  case 'aib2':case 'aiw':if(AI()&&t.id==='aib2'){$('.story')?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});return}askAI();return;
+  case 'aire':askAI();return;
+  case 'aidel':store.del(K('ai'));render();toast('Récit retiré.',2000);return;
+  case 'aigo':$('#aidlg').hidden=true;if($('#airem')?.checked)store.set('va:aiok',1);runAI();return;
+  case 'aino':$('#aidlg').hidden=true;lastFocus?.focus?.();return;
   case 'palbtn':openPal();return;
   case 'close':closeLB();return;
   case 'prev':step(-1);return;case 'next':step(1);return;
@@ -369,6 +389,8 @@ document.addEventListener('click',e=>{
   case 'shareapp':shareApp();return;
   case 'inst':install();return;
  }
+ if(t.dataset.demo){demo();return}
+ if(t.dataset.st){$$('.stabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b===t));$$('.spanel').forEach(p=>p.hidden=p.dataset.sp!==t.dataset.st);return}
  if(t.dataset.type){filt.type=t.dataset.type;render();return}
  if(t.dataset.who!=null){const w=t.dataset.who;filt.who.has(w)?filt.who.delete(w):filt.who.add(w);render();return}
  if(t.dataset.rx){const m=FLAT[cur];const s=store.get(K(m.att),{r:{},mine:[],c:[]});const x=t.dataset.rx;
@@ -382,16 +404,96 @@ document.addEventListener('change',e=>{if(e.target.id==='capin'){const m=FLAT[cu
 document.addEventListener('keydown',e=>{
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#pal').hidden?openPal():closePal();return}
  if(!$('#pal').hidden){if(e.key==='Escape')closePal();else trap(e,$('#pal'));return}
+ if(!$('#aidlg').hidden){if(e.key==='Escape')$('#aidlg').hidden=true;else trap(e,$('#aidlg'));return}
  if(!$('#lb').hidden){trap(e,$('#lb'));if(e.target.matches('input,textarea')){if(e.key==='Escape')e.target.blur();return}
   if(e.key==='Escape')closeLB();else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else if(e.key===' '&&!e.target.matches('button,a,video')){e.preventDefault();show?(stopShow(),openLB(cur)):startShow()}return}
- if(e.target.matches('[role=tab]')&&['ArrowLeft','ArrowRight'].includes(e.key)){const tabs=$$('#tl [role=tab]');const i=tabs.indexOf(e.target)+(e.key==='ArrowRight'?1:-1);const n=tabs[(i+tabs.length)%tabs.length];setTab(n.dataset.tab);n.focus();return}
+ if(e.target.closest('#tl')&&['ArrowLeft','ArrowRight'].includes(e.key)){const tabs=$$('#tl [role=tab]');const i=tabs.indexOf(e.target)+(e.key==='ArrowRight'?1:-1);const n=tabs[(i+tabs.length)%tabs.length];setTab(n.dataset.tab);n.focus();return}
  if(e.key==='/'&&!e.target.matches('input,textarea,[contenteditable]')){e.preventDefault();openPal()}});
 document.addEventListener('focusout',e=>{
  if(e.target.id==='ttl'){const v=e.target.textContent.trim();if(v)store.set(K('title'),v);else e.target.textContent=store.get(K('title'),A.title)}
  if(e.target.dataset?.mk){const o=store.get(K('mt'),{});const v=e.target.textContent.trim();if(v)o[e.target.dataset.mk]=v;else delete o[e.target.dataset.mk];store.set(K('mt'),o)}});
 document.addEventListener('keydown',e=>{if((e.target.id==='ttl'||e.target.dataset?.mk)&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
-addEventListener('hashchange',()=>{const m=location.hash.match(/^#jour-(\d+)$/);if(m)openDay(+m[1]-1)});
+addEventListener('hashchange',()=>{const m=location.hash.match(/^#jour-(\d+)$/);if(m){if(!A)demo();openDay(+m[1]-1)}});
+addEventListener('popstate',()=>{const h=location.hash;if(!h||/^#(comment|fonctionnalites|confiance|faq)$/.test(h)){view('landing');return}if(h==='#exemple'&&(!A||!A.demo)){demo();return}if(A)view('app')});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(!$('#inst'))$('#footx').insertAdjacentHTML('beforeend',' <button class="mini" id="inst">Installer l\'app</button>')});
+
+/* ---------- landing: live previews, steps, feature showcase ---------- */
+function landing(){
+ const seen={};$$('#landing img[data-scene]').forEach(im=>{const k=im.dataset.scene;seen[k]=seen[k]||scene(k,hash(k)%997+11);im.src=seen[k]});
+ const tabsKeys=(box,sel,go)=>box.addEventListener('keydown',e=>{const k=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(k))return;e.preventDefault();const b=$$(sel),i=b.indexOf(document.activeElement);let n=k==='Home'?0:k==='End'?b.length-1:i+(k==='ArrowRight'||k==='ArrowDown'?1:-1);n=(n+b.length)%b.length;go(n,true);b[n].focus()});
+ /* steps: auto-advance with a progress bar, any click takes over */
+ const sb=$$('.steps2 [role=tab]'),stv=$('#stv');let si=0,sT=0,sOn=false;
+ const goStep=(n,user)=>{si=n;sb.forEach((b,i)=>{b.setAttribute('aria-selected',i===n);b.tabIndex=i===n?0:-1;b.classList.toggle('done',i<n)});stv.dataset.s=n;stv.setAttribute('aria-labelledby','st'+n);
+  const p=sb[n].querySelector('.prog');p.classList.remove('run');void p.offsetWidth;clearTimeout(sT);if(sOn&&!reduce){p.classList.add('run');sT=setTimeout(()=>goStep((si+1)%sb.length),n===2?7000:4800)}};
+ sb.forEach((b,i)=>b.addEventListener('click',()=>goStep(i,true)));tabsKeys($('.steps2'),'.steps2 [role=tab]',goStep);
+ /* features: rotate until the visitor picks one */
+ const fb=$$('.ft-l [role=tab]'),ftv=$('#ftv');let fi=0,fT=0,fOn=false,fUser=false,tyT=0;
+ const typed=$('.typed');
+ const type=()=>{clearTimeout(tyT);const s=typed.dataset.text;if(reduce){typed.textContent=s;return}let i=0;typed.textContent='';const tick=()=>{i+=1+(Math.random()*2|0);typed.textContent=s.slice(0,i);if(i<s.length)tyT=setTimeout(tick,22)};tick()};
+ const goF=(n,user)=>{if(user)fUser=true;fi=n;fb.forEach((b,i)=>{b.setAttribute('aria-selected',i===n);b.tabIndex=i===n?0:-1});ftv.dataset.f=n;
+  ftv.classList.remove('swap');void ftv.offsetWidth;ftv.classList.add('swap');if(n===2)type();
+  clearTimeout(fT);if(fOn&&!fUser&&!reduce)fT=setTimeout(()=>goF((fi+1)%fb.length),n===2?8000:5200)};
+ fb.forEach((b,i)=>b.addEventListener('click',()=>goF(i,true)));tabsKeys($('.ft-l'),'.ft-l [role=tab]',goF);
+ /* only animate what is on screen */
+ const io=new IntersectionObserver(es=>es.forEach(e=>{const on=e.isIntersecting;
+  if(e.target===stv.closest('.how')){if(on!==sOn){sOn=on;goStep(si)}}
+  else if(e.target===ftv.closest('.feats')){if(on!==fOn){fOn=on;if(on)goF(fi);else clearTimeout(fT)}}
+  else if(on){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.25});
+ io.observe(stv.closest('.how'));io.observe(ftv.closest('.feats'));$$('#landing .rv').forEach(x=>io.observe(x));
+ sb.forEach((b,i)=>{b.tabIndex=i?-1:0});fb.forEach((b,i)=>{b.tabIndex=i?-1:0});
+}
+
+/* ---------- AI story: pseudonymised text only, after consent ---------- */
+let aiBusy=false;
+function aiText(){
+ const code=new Map(A.people.map((p,i)=>[p,'P'+(i+1)]));
+ const words=A.people.flatMap(p=>[p,...p.split(/\s+/).filter(w=>w.length>2)].map(w=>[w,code.get(p)])).sort((a,b)=>b[0].length-a[0].length);
+ const rx=words.map(([w,c])=>[new RegExp('(^|[^\\p{L}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','giu'),c]);
+ const mask=s=>{for(const[r,c]of rx)s=s.replace(r,'$1'+c);return s};
+ const make=cap=>{let o=`Groupe de ${A.people.length} personnes : ${A.people.map(p=>code.get(p)).join(', ')}.\n`;
+  A.days.forEach((d,i)=>{o+=`\n## Jour ${i+1}, ${fmtD(d.date)}\n`;d.moments.forEach(mo=>{o+=`### Moment ${mo.key}, ${fmtT(mo.start)}\n`;
+   for(const m of mo.msgs){if(m.skip)continue;const tag=m.att?({photo:'[photo]',video:'[vidéo]',audio:'[vocal]'}[m.kind]||''):m.place?'[lieu partagé]':'';
+    const tx=mask((m.text||'').replace(/https?:\S+/g,'[lien]')).slice(0,cap);if(!tag&&tx.length<2)continue;o+=`${fmtT(m.t)} ${code.get(m.who)}: ${tag}${tag&&tx?' ':''}${tx}\n`}})});return o};
+ let t=make(280);if(t.length>55000)t=make(110);if(t.length>55000)t=t.slice(0,55000);
+ return t;
+}
+function unmask(v){if(typeof v==='string')return v.replace(/\bP(\d{1,2})\b/g,(x,n)=>A.people[n-1]||x);if(Array.isArray(v))return v.map(unmask);if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=unmask(v[k]);return o}return v}
+function askAI(){if(!A||!A.days.length||aiBusy)return;if(store.get('va:aiok',0)){runAI();return}lastFocus=document.activeElement;$('#aidlg').hidden=false;$('#aigo').focus()}
+async function runAI(){
+ aiBusy=true;render();$('.story')?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+ try{const r=await fetch('/api/story',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:aiText()})});
+  const j=await r.json().catch(()=>({error:'Réponse illisible du serveur.'}));
+  if(!r.ok||!j.story)throw new Error(j.error||('erreur '+r.status));
+  const s=unmask(j.story);s.at=Date.now();store.set(K('ai'),s);aiBusy=false;render();toast('Le récit est écrit. Chaque titre reste modifiable.',3500);
+ }catch(e){aiBusy=false;render();toast('Récit impossible pour l\'instant : '+e.message,6000)}
+}
+function storyCard(){
+ if(!A.days.length)return'';
+ if(aiBusy)return `<section class="story busy" aria-busy="true"><span class="aib">✦ L'IA écrit le récit…</span><div class="sk"><i></i><i></i><i></i></div><p class="sm">Elle lit ${plural(A.msgs.filter(m=>!m.skip).length,'message','messages')}, prénoms masqués. Une dizaine de secondes.</p></section>`;
+ const s=AI();
+ if(s)return `<section class="story"><span class="aib">✦ Le récit du voyage · écrit par l'IA</span>${s.title?`<h2>${esc(s.title)}</h2>`:''}<p>${esc(s.summary||'')}</p><div class="sr"><button class="mini" id="printb2">Mettre dans le livre photo</button><button class="mini" id="aire">Réécrire</button><button class="mini" id="aidel">Retirer</button></div></section>`;
+ return `<section class="story inv"><div><span class="aib">✦ Nouveau</span><h2>Laisse l'IA raconter le voyage</h2><p>Un titre, un résumé, quelques lignes par jour et un nom pour chaque moment. Elle ne lit que le texte, prénoms masqués : jamais les photos ni les vocaux.</p></div><button class="cta sm" id="aiw"><span class="spark" aria-hidden="true">✦</span>Écrire le récit</button></section>`;
+}
+
+/* ---------- photo book: print or save as PDF ---------- */
+async function printBook(){
+ if(!A||!A.days.length)return;
+ const s=AI(),title=store.get(K('title'),s?.title||A.title),first=A.days[0].date,last=A.days.at(-1).date;
+ const pic=m=>m.att&&m.file&&['photo','video'].includes(m.kind)&&thumbUrl(m)&&visible(m);
+ const cov=A.flat.filter(pic).slice(0,4);
+ let h=`<section class="bk-cover"><p class="bk-ey">Souvenirs de vacances</p><h1>${esc(title)}</h1><p class="bk-d">${first.getTime()===last.getTime()?fmtD(first):'Du '+fmtD(first)+' au '+fmtD(last)}</p>${s?.summary?`<p class="bk-s">${esc(s.summary)}</p>`:''}<div class="bk-cg n${cov.length}">${cov.map(m=>`<img src="${m.file.url}" alt="">`).join('')}</div><p class="bk-p">${A.people.map(esc).join(' · ')}</p></section>`;
+ A.days.forEach((d,i)=>{const ds=s?.days?.find(x=>x.day===i+1);
+  h+=`<section class="bk-day"><header><span>Jour ${i+1}</span><h2>${esc(ds?.title||fmtD(d.date))}</h2>${ds?.title?`<small>${fmtD(d.date)}</small>`:''}</header>${ds?.story?`<p class="bk-st">${esc(ds.story)}</p>`:''}`;
+  for(const mo of d.moments){const it=mo.items.filter(visible);if(!it.length)continue;const ph=it.filter(pic),q=it.filter(m=>!m.att&&!m.place),vo=it.filter(m=>m.kind==='audio');
+   h+=`<div class="bk-mo"><h3>${esc(moTitle(mo))}<small>${fmtT(mo.start)}</small></h3>${ph.length?`<div class="bk-g n${Math.min(ph.length,4)}">${ph.map(m=>`<figure><img src="${m.file.url}" alt="">${capOf(m)?`<figcaption>${esc(capOf(m))}</figcaption>`:''}</figure>`).join('')}</div>`:''}${q.map(m=>`<blockquote>${esc(m.text)}<cite>${esc(m.who)}, ${fmtT(m.t)}</cite></blockquote>`).join('')}${vo.map(m=>`<p class="bk-vo">🎙 Vocal de ${esc(m.who)}${m.file.dur?' · '+m.file.dur:''}${capOf(m)?' : « '+esc(capOf(m))+' »':''}</p>`).join('')}</div>`}
+  h+=`</section>`});
+ h+=`<section class="bk-end"><p>Fait avec Album de groupe</p></section>`;
+ const b=$('#book');b.innerHTML=h;toast('Préparation du livre photo…',0);
+ await Promise.all([...b.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):null));
+ toast('Dans la fenêtre qui s\'ouvre : ton imprimante, ou « Enregistrer au format PDF ».',5000);
+ setTimeout(()=>window.print(),120);
+}
+addEventListener('afterprint',()=>{$('#book').innerHTML=''});
 
 /* ---------- loading real exports ---------- */
 let urls=[];
@@ -597,7 +699,7 @@ function demo(){
   else files[n.toLowerCase()]={url:scene(SC[k],+k*97,n.startsWith('VID')),demo:true};}
  const parsed=parseChat(DEMO);setAlbum(parsed,files,parsed.group,true);
 }
-demo();
-{const m=location.hash.match(/^#jour-(\d+)$/);if(m)setTimeout(()=>openDay(+m[1]-1),60)}
+landing();
+{const h=location.hash,m=h.match(/^#jour-(\d+)$/);if(m){demo();setTimeout(()=>openDay(+m[1]-1),60)}else if(h==='#exemple'||h==='#album')demo()}
 sharedFiles();
 }

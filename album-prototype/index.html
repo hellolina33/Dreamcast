@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Album de vacances</title>
-<meta name="description" content="Transforme l'export WhatsApp de ton groupe de vacances en album photo : photos, vidéos, vocaux et messages réunis, jour par jour. Tout se passe dans ton navigateur.">
-<meta name="theme-color" content="#0b5d7a">
+<title>Album de groupe : ton groupe WhatsApp de vacances devient un album photo</title>
+<meta name="description" content="Dépose l'export WhatsApp de ton groupe de vacances : photos, vidéos, vocaux et meilleures répliques se rangent jour par jour. L'IA écrit le récit, tu imprimes le livre photo. Gratuit, sans compte, rien ne quitte ton navigateur.">
+<meta name="theme-color" content="#f6efe4">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Album de vacances : ton groupe WhatsApp devient un album">
-<meta property="og:description" content="Photos, vidéos, vocaux et messages réunis jour par jour. Rien ne quitte ton navigateur.">
+<meta property="og:title" content="Album de groupe : ton groupe WhatsApp devient un album de vacances">
+<meta property="og:description" content="Photos, vidéos, vocaux et répliques jour par jour, récit écrit par l'IA, livre photo à imprimer. Rien ne quitte ton navigateur.">
 <meta property="og:image" content="/og.jpg">
 <meta property="og:locale" content="fr_FR">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,63 +20,157 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
-<a class="skip" href="#t-album">Aller à l'album</a>
+<body data-view="landing">
+<a class="skip" href="#main">Aller au contenu</a>
 <header class="top">
  <div class="wrap">
-  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="4" width="20" height="24" rx="2" fill="#fffdf8" transform="rotate(-8 15 16)"/><rect x="8" y="7" width="14" height="13" fill="#ffcf3a" transform="rotate(-8 15 16)"/><circle cx="19" cy="11" r="3" fill="#fff" transform="rotate(-8 15 16)"/></svg><span>Album de groupe</span></div>
+  <a class="brand" href="/" id="home" aria-label="Album de groupe, accueil"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="4" width="20" height="24" rx="2" fill="#fffdf8" transform="rotate(-8 15 16)"/><rect x="8" y="7" width="14" height="13" fill="#ffcf3a" transform="rotate(-8 15 16)"/><circle cx="19" cy="11" r="3" fill="#fff" transform="rotate(-8 15 16)"/></svg><span>Album de groupe</span></a>
+  <nav class="lnav" aria-label="Page d'accueil"><a href="#fonctionnalites">Fonctionnalités</a><a href="#confiance">Confidentialité</a><a href="#faq">Questions</a></nav>
   <button class="kbtn" id="palbtn" aria-label="Rechercher et actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="lbl">Rechercher</span><kbd id="kbdk">⌘K</kbd></button>
-  <button class="cta" id="pick"><span class="masc"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#ffcf3a" stroke-width="1.75" stroke-linecap="round"><path d="M12 -1v2.4M12 22.6V25M-1 12h2.4M22.6 12H25M2.8 2.8l1.7 1.7M19.5 19.5l1.7 1.7M2.8 21.2l1.7-1.7M19.5 4.5l1.7-1.7"/></g><circle cx="12" cy="12" r="9" fill="#ffcf3a"/><circle class="e" cx="9" cy="10.5" r="1.4" fill="#1d1a17"/><circle class="e" cx="15" cy="10.5" r="1.4" fill="#1d1a17"/><path class="m" d="M9 15Q12 16.5 15 15" stroke="#1d1a17" stroke-width="1.75" stroke-linecap="round" fill="none"/></svg></span><span class="flip"><span><span>Créer mon album</span><span>Déposer mon export →</span></span></span></button>
+  <button class="cta" id="pick"><span class="masc"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#ffcf3a" stroke-width="1.75" stroke-linecap="round"><path d="M12 -1v2.4M12 22.6V25M-1 12h2.4M22.6 12H25M2.8 2.8l1.7 1.7M19.5 19.5l1.7 1.7M2.8 21.2l1.7-1.7M19.5 4.5l1.7-1.7"/></g><circle cx="12" cy="12" r="9" fill="#ffcf3a"/><circle class="e" cx="9" cy="10.5" r="1.4" fill="#1d1a17"/><circle class="e" cx="15" cy="10.5" r="1.4" fill="#1d1a17"/><path class="m" d="M9 15Q12 16.5 15 15" stroke="#1d1a17" stroke-width="1.75" stroke-linecap="round" fill="none"/></svg></span><span class="flip"><span><span>Créer mon album</span><span>C'est parti, je dépose !</span></span></span></button>
   <input type="file" id="file" accept=".zip,.txt,.json,image/*,video/*,audio/*,.opus" multiple hidden>
   <input type="file" id="bfile" accept=".json,application/json" hidden>
  </div>
 </header>
-<section class="cover" id="cover"></section>
-<nav class="tabs glass" aria-label="Sections">
- <div class="wrap">
-  <div class="tl" role="tablist" id="tl"><span class="ind" aria-hidden="true"></span>
-   <button role="tab" data-tab="album" aria-selected="true" aria-controls="t-album">Album</button>
-   <button role="tab" data-tab="cast" aria-selected="false" aria-controls="t-cast">Distribution</button>
-   <button role="tab" data-tab="create" aria-selected="false" aria-controls="t-create">Créer le mien</button>
-  </div>
-  <div class="fl" id="fl"></div>
- </div>
-</nav>
-<main>
- <section class="wrap" id="t-album" role="tabpanel"></section>
- <section class="wrap pane" id="t-cast" role="tabpanel" hidden></section>
- <section class="wrap pane" id="t-create" role="tabpanel" hidden>
-  <p class="eyebrow">Créer le mien</p>
-  <h2>Ton groupe WhatsApp devient un album</h2>
-  <p class="sub">Les photos, vidéos et vocaux reprennent leur place dans la conversation : chaque cliché garde la réaction qui l'a suivi.</p>
-  <div class="cr">
-   <div class="stage" aria-label="Animation : une photo envoyée dans la discussion devient un polaroïd légendé, un vocal devient un ticket à écouter" role="img">
-    <div class="phone"><div class="bub">On part !</div><div class="bub me att"><div></div></div><div class="bub">la vue 😍</div><div class="bub me vx"><i style="height:30%"></i><i style="height:70%"></i><i style="height:45%"></i><i style="height:90%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:80%"></i><i style="height:40%"></i><i style="height:65%"></i><i style="height:30%"></i></div></div>
-    <div class="fly"></div>
-    <div class="pol"><div></div><span>la vue 😍</span></div>
-    <div class="tk"><i style="height:30%"></i><i style="height:70%"></i><i style="height:45%"></i><i style="height:90%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:80%"></i><i style="height:40%"></i><i style="height:65%"></i><i style="height:30%"></i><i style="height:50%"></i><i style="height:75%"></i></div>
+
+<main id="landing">
+ <section class="hero">
+  <div class="wrap hero-g">
+   <div class="hero-t">
+    <p class="eyebrow">Gratuit · sans compte · rien ne quitte ton téléphone</p>
+    <h1 class="hl">Ton groupe WhatsApp <span class="cap-in ph rot" aria-hidden="true"><img data-scene="tram" alt=""><img data-scene="sunset" alt=""><img data-scene="pasteis" alt=""></span> devient l'album <span class="cap-in wv live" aria-hidden="true"><i style="--h:40%;--d:0s"></i><i style="--h:80%;--d:0.1s"></i><i style="--h:55%;--d:0.2s"></i><i style="--h:95%;--d:0.3s"></i><i style="--h:60%;--d:0.4s"></i><i style="--h:35%;--d:0.5s"></i><i style="--h:75%;--d:0.6s"></i><i style="--h:50%;--d:0.7s"></i><i style="--h:85%;--d:0.8s"></i><i style="--h:45%;--d:0.9s"></i></span> de tes vacances.</h1>
+    <p class="hero-p">Dépose l'export de la discussion. Les photos, vidéos, vocaux et meilleures répliques se rangent jour par jour, avec leur légende. L'IA écrit le récit du voyage, et tu imprimes le tout en livre photo.</p>
+    <div class="hero-c"><button class="cta" id="pick3"><span class="masc"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#ffcf3a" stroke-width="1.75" stroke-linecap="round"><path d="M12 -1v2.4M12 22.6V25M-1 12h2.4M22.6 12H25M2.8 2.8l1.7 1.7M19.5 19.5l1.7 1.7M2.8 21.2l1.7-1.7M19.5 4.5l1.7-1.7"/></g><circle cx="12" cy="12" r="9" fill="#ffcf3a"/><circle class="e" cx="9" cy="10.5" r="1.4" fill="#1d1a17"/><circle class="e" cx="15" cy="10.5" r="1.4" fill="#1d1a17"/><path class="m" d="M9 15Q12 16.5 15 15" stroke="#1d1a17" stroke-width="1.75" stroke-linecap="round" fill="none"/></svg></span><span class="flip"><span><span>Créer mon album</span><span>C'est parti, je dépose !</span></span></span></button><button class="ghost" id="demo">Voir un album d'exemple <span aria-hidden="true">→</span></button></div>
+    <ul class="proofs">
+     <li class="pf-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path class="sh" d="M8.5 10V7.5a3.5 3.5 0 017 0V10"/></svg>Lu dans ton navigateur</li>
+     <li class="pf-bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>Prêt en 30 secondes</li>
+     <li class="pf-spark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/></svg>Récit écrit par l'IA</li>
+     <li class="pf-print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path class="pp" d="M8 14h8v6H8z"/></svg>Livre photo en PDF</li>
+    </ul>
    </div>
-   <div class="steps">
-    <div class="drop" id="drop"><img class="buddy dr-b" src="world/gull.webp" width="391" height="520" alt="" aria-hidden="true" loading="lazy" decoding="async"><p>Dépose le .zip exporté, ou le _chat.txt avec ses médias. Rien ne quitte ton navigateur.</p><button class="send" id="pick2">Choisir le fichier</button></div>
-    <details class="acc" open><summary>Exporter depuis un iPhone<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary><ol><li>Ouvre le groupe, touche son nom en haut.</li><li>Tout en bas : Exporter la discussion.</li><li>Choisis Joindre les médias.</li><li>Enregistre le .zip dans Fichiers, puis dépose-le ici.</li></ol></details>
-    <details class="acc"><summary>Exporter depuis Android<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary><ol><li>Ouvre le groupe, menu ⋮ puis Plus.</li><li>Exporter la discussion, avec les médias.</li><li>Envoie-toi le .zip (Drive, e-mail) et dépose-le ici.</li><li>Fichiers déjà décompressés : sélectionne-les tous ensemble.</li></ol></details>
-    <details class="acc"><summary><span>Réglages de l'album « <span id="setname"></span> »</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary><div class="set">
-     <p class="fine">Garde seulement les jours du voyage si le groupe existait avant ou après.</p>
-     <div class="dr"><label>Du <input type="date" id="rfrom"></label><label>au <input type="date" id="rto"></label></div>
-     <div class="btns"><button class="send" id="rapply">Appliquer la période</button><button class="mini" id="rreset">Toute la discussion</button></div>
-     <p class="fine">Tes légendes, réactions, commentaires et choix de couverture restent dans ce navigateur. Sauvegarde-les pour les retrouver ailleurs.</p>
-     <div class="btns"><button class="mini" id="bexp">Télécharger la sauvegarde</button><button class="mini" id="bimp">Restaurer une sauvegarde</button></div>
-     <div class="btns"><button class="mini warn" id="wipe">Effacer les réglages de cet album</button><button class="mini warn" id="wipeall">Tout effacer</button></div>
-    </div></details>
-    <details class="acc"><summary>Confidentialité<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary><ol><li>L'export est lu dans ton navigateur : aucun message, photo ou vocal n'est envoyé sur un serveur.</li><li>Pas de compte, pas de publicité, pas de mesure d'audience.</li><li>Les réglages sont gardés dans ce navigateur ; « Tout effacer » les supprime.</li><li>Avant de montrer l'album, demande l'accord des personnes du groupe.</li></ol></details>
-    <details class="acc"><summary>Limites à connaître<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></summary><ol><li>Android limite l'export avec médias à environ 10 000 messages.</li><li>WhatsApp retire la date de prise de vue et le lieu des photos : l'album utilise l'heure d'envoi.</li><li>Les vocaux .opus ne se lisent pas dans certains Safari.</li><li>Sur Android, une fois l'app installée, tu peux partager l'export directement depuis WhatsApp vers « Album de groupe ».</li></ol></details>
+   <div class="hero-v" aria-hidden="true">
+    <div class="scene">
+     <div class="pols">
+      <figure class="pl p1"><img data-scene="cliff" alt=""><figcaption>Benagil, on y est !</figcaption></figure>
+      <figure class="pl p2"><img data-scene="sunset" alt=""><figcaption>Miradouro, 20h47</figcaption></figure>
+      <figure class="pl p3"><img data-scene="pasteis" alt=""><figcaption>Pastéis n°1 sur…</figcaption></figure>
+     </div>
+     <div class="tick"><b>▶</b><span class="wv2"><i style="--h:40%;--d:0s"></i><i style="--h:80%;--d:0.1s"></i><i style="--h:55%;--d:0.2s"></i><i style="--h:95%;--d:0.3s"></i><i style="--h:60%;--d:0.4s"></i><i style="--h:35%;--d:0.5s"></i><i style="--h:75%;--d:0.6s"></i><i style="--h:50%;--d:0.7s"></i><i style="--h:85%;--d:0.8s"></i><i style="--h:45%;--d:0.9s"></i></span><small>Vocal de Mehdi · 0:06</small></div>
+     <div class="bub1">❤️ 4 · « je retire rien »</div>
+     <img class="buddy hv-crab" src="world/crab.webp" width="520" height="457" alt="">
+    </div>
+   </div>
+  </div>
+  <svg class="torn" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 L0 22 L40 16 L80 25 L120 14 L160 23 L200 17 L240 26 L280 15 L320 22 L360 18 L400 27 L440 14 L480 24 L520 17 L560 25 L600 15 L640 23 L680 18 L720 26 L760 14 L800 22 L840 17 L880 25 L920 15 L960 24 L1000 18 L1040 26 L1080 14 L1120 23 L1160 17 L1200 25 L1240 15 L1280 22 L1320 18 L1360 26 L1400 16 L1440 22 L1440 40Z"/></svg>
+ </section>
+
+ <section class="how wrap" id="comment">
+  <p class="eyebrow rv">Comment ça marche</p>
+  <h2 class="rv">Trois gestes, et le voyage se raconte tout seul</h2>
+  <div class="how-g">
+   <ol class="steps2" role="tablist" aria-label="Les étapes">
+    <li><button role="tab" aria-selected="true" data-step="0" id="st0" aria-controls="stv"><b>1</b><span><strong>Exporte la discussion</strong><small>Dans WhatsApp : nom du groupe, « Exporter la discussion », avec les médias.</small></span><i class="prog"></i></button></li>
+    <li><button role="tab" aria-selected="false" data-step="1" id="st1" aria-controls="stv"><b>2</b><span><strong>Dépose le .zip ici</strong><small>Il est ouvert dans ton navigateur, rien n'est envoyé.</small></span><i class="prog"></i></button></li>
+    <li><button role="tab" aria-selected="false" data-step="2" id="st2" aria-controls="stv"><b>3</b><span><strong>Feuillette, écoute, imprime</strong><small>Chaque photo garde la réaction qui l'a suivie.</small></span><i class="prog"></i></button></li>
+   </ol>
+   <div class="stv" id="stv" role="tabpanel" aria-live="polite" data-s="0">
+    <div class="sv sv0"><div class="ph2"><div class="ph2-h">Lisbonne &amp; Algarve 🌊</div><div class="menu"><span>Voir le contact</span><span>Rechercher</span><span class="hit">Exporter la discussion</span><span>Effacer</span></div><div class="sheet"><span>Sans les médias</span><span class="hit2">Joindre les médias</span></div><i class="tap"></i></div></div>
+    <div class="sv sv1"><div class="dz"><div class="zip"><b>ZIP</b><small>WhatsApp Chat.zip</small></div><div class="dzt">Dépose ton export</div><div class="bar2"><i></i></div><small class="cnt">Lecture des médias… 64 / 64</small></div></div>
+    <div class="sv sv2"><div class="stage"><div class="phone"><div class="bub">On part !</div><div class="bub me att"><div></div></div><div class="bub">la vue 😍</div><div class="bub me vx"><i style="height:30%"></i><i style="height:70%"></i><i style="height:45%"></i><i style="height:90%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:80%"></i><i style="height:40%"></i></div></div><div class="fly"></div><div class="pol"><div></div><span>la vue 😍</span></div><div class="tk"><i style="height:30%"></i><i style="height:70%"></i><i style="height:45%"></i><i style="height:90%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:80%"></i><i style="height:40%"></i><i style="height:65%"></i><i style="height:30%"></i></div></div></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="feats" id="fonctionnalites">
+  <div class="wrap">
+   <p class="eyebrow">Ce que tu obtiens</p>
+   <h2 class="rv">Bien plus qu'un dossier de photos</h2>
+   <div class="ft-g">
+    <div class="ft-l" role="tablist" aria-label="Fonctionnalités" aria-orientation="vertical">
+     <button role="tab" class="ft" aria-selected="true" data-f="0" aria-controls="ftv"><img class="clay" src="world/i-photo.webp" alt="" width="152" height="160"><span><strong>Jour par jour, moment par moment</strong><small>Les photos retrouvent leur place dans l'histoire, avec la réplique qui les a suivies comme légende.</small></span></button>
+     <button role="tab" class="ft" aria-selected="false" data-f="1" aria-controls="ftv"><img class="clay" src="world/i-audio.webp" alt="" width="152" height="160"><span><strong>Les vocaux, enfin réécoutables</strong><small>Les fous rires et les vocaux de 40 secondes, rangés au bon moment, à écouter en 1,5×.</small></span></button>
+     <button role="tab" class="ft" aria-selected="false" data-f="2" aria-controls="ftv"><img class="clay" src="world/i-star.webp" alt="" width="152" height="160"><span><strong>Le récit écrit par l'IA</strong><small>Un titre, un résumé, un texte par jour et un nom pour chaque moment. Tu gardes la main sur chaque mot.</small></span></button>
+     <button role="tab" class="ft" aria-selected="false" data-f="3" aria-controls="ftv"><img class="clay" src="world/i-msg.webp" alt="" width="152" height="160"><span><strong>La distribution du groupe</strong><small>Qui a pris les photos, qui a réveillé tout le monde, qui a fait rire : sept rôles, sept personnages.</small></span></button>
+     <button role="tab" class="ft" aria-selected="false" data-f="4" aria-controls="ftv"><img class="clay" src="world/i-place.webp" alt="" width="152" height="160"><span><strong>Ton livre photo, prêt à imprimer</strong><small>Une couverture et une page par jour, en PDF ou directement sur ton imprimante.</small></span></button>
+    </div>
+    <div class="ftv" id="ftv" role="tabpanel" data-f="0" aria-live="polite">
+     <div class="fv0 fvp"><div class="mday"><b>Jour 2</b><span>Dimanche 12 juillet · 7 souvenirs</span></div><div class="mgrid"><figure class="mp"><img data-scene="fields" alt=""><figcaption>Pause café dans l'Alentejo</figcaption></figure><blockquote class="mq">pitié pas encore la même playlist que l'an dernier<small>Camille · 08:06</small></blockquote><figure class="mp"><img data-scene="cliff" alt=""><figcaption>Benagil, on y est</figcaption></figure></div></div>
+     <div class="fv1 fvp"><div class="mvo"><button tabindex="-1" aria-hidden="true">❚❚</button><span class="mw"><i style="--h:40%;--d:0s"></i><i style="--h:80%;--d:0.1s"></i><i style="--h:55%;--d:0.2s"></i><i style="--h:95%;--d:0.3s"></i><i style="--h:60%;--d:0.4s"></i><i style="--h:35%;--d:0.5s"></i><i style="--h:75%;--d:0.6s"></i><i style="--h:50%;--d:0.7s"></i><i style="--h:85%;--d:0.8s"></i><i style="--h:45%;--d:0.9s"></i><i style="--h:40%;--d:0s"></i><i style="--h:80%;--d:0.1s"></i><i style="--h:55%;--d:0.2s"></i><i style="--h:95%;--d:0.3s"></i><i style="--h:60%;--d:0.4s"></i><i style="--h:35%;--d:0.5s"></i><i style="--h:75%;--d:0.6s"></i><i style="--h:50%;--d:0.7s"></i><i style="--h:85%;--d:0.8s"></i><i style="--h:45%;--d:0.9s"></i></span><span class="sp">1,5×</span><p>« Mehdi qui fait un vocal de 40 secondes pour dire qu'il a faim »</p><small>Vocal de Mehdi · 14:02 · Léa a réagi 😂</small></div></div>
+     <div class="fv2 fvp"><div class="mai"><span class="aib">✦ Écrit par l'IA</span><h3>Cinq jours entre Lisbonne et l'Algarve</h3><p class="typed" data-text="Un taxi à 6 h 42, un tram qui grimpe trop fort et huit pastéis de nata « pour goûter ». Le deuxième jour, la voiture file vers le sud, playlist contestée en fond sonore, jusqu'aux falaises de Benagil."></p><div class="mtags"><span>Matin · Le taxi de l'aube</span><span>Midi · Huit pastéis</span><span>Soirée · Fado dans la ruelle</span></div></div></div>
+     <div class="fv3 fvp"><div class="mcast"><figure><img src="world/crab.webp" alt="" width="520" height="457"><figcaption><small>Photographe</small>Yanis</figcaption></figure><figure><img src="world/otter.webp" alt="" width="309" height="520"><figcaption><small>Roi des vocaux</small>Mehdi</figcaption></figure><figure><img src="world/gull.webp" alt="" width="391" height="520"><figcaption><small>Moulin à paroles</small>Inès</figcaption></figure><figure><img src="world/owl.webp" alt="" width="340" height="520"><figcaption><small>Garde de nuit</small>Mehdi</figcaption></figure><figure><img src="world/seal.webp" alt="" width="465" height="520"><figcaption><small>Public conquis</small>Léa</figcaption></figure></div></div>
+     <div class="fv4 fvp"><div class="mbook"><div class="pg pl1"><b>Lisbonne &amp; Algarve</b><small>11 – 15 juillet 2026</small><img data-scene="sunset" alt=""></div><div class="pg pr1"><b>Jour 1</b><div class="pgg"><img data-scene="tram" alt=""><img data-scene="city" alt=""><img data-scene="pasteis" alt=""><img data-scene="street" alt=""></div><small>« le plus beau coucher de soleil de ma vie »</small></div><div class="pg flip1"></div></div></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="trust" id="confiance">
+  <div class="wrap trust-g">
+   <div>
+    <p class="eyebrow">Confidentialité</p>
+    <h2 class="rv">Tes souvenirs restent chez toi</h2>
+    <ul class="tl3">
+     <li><b>Lu dans ton navigateur.</b> Le .zip n'est jamais envoyé : photos, vidéos et vocaux ne quittent pas ton appareil.</li>
+     <li><b>L'IA seulement si tu la demandes.</b> Elle ne reçoit que le texte, prénoms masqués, et ne garde rien.</li>
+     <li><b>Ni compte, ni pub, ni traçage.</b> « Tout effacer » supprime tes réglages de ce navigateur.</li>
+    </ul>
+   </div>
+   <img class="buddy tr-owl" src="world/owl.webp" width="340" height="520" alt="" loading="lazy">
+  </div>
+ </section>
+
+ <section class="faq wrap" id="faq">
+  <p class="eyebrow rv">Questions</p>
+  <h2 class="rv">Tout ce que le groupe va te demander</h2>
+  <div class="qas"><details class="qa" name="faq"><summary><span>Est-ce que mes photos et mes messages sont envoyés quelque part ?</span><svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="qa-a"><p>Non. Le fichier est ouvert directement dans ton navigateur : photos, vidéos, vocaux et messages restent sur ton appareil. Seule exception, si tu la demandes : le récit écrit par l'IA (voir plus bas).</p></div></details><details class="qa" name="faq"><summary><span>Comment exporter une discussion WhatsApp ?</span><svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="qa-a"><p><b>Sur iPhone</b> : ouvre le groupe, touche son nom, puis « Exporter la discussion » et « Joindre les médias ». Enregistre le .zip dans Fichiers.<br><b>Sur Android</b> : menu ⋮, « Plus », « Exporter la discussion », avec les médias. Envoie-toi le .zip (Drive, e-mail) ou partage-le directement vers l'app une fois installée.</p></div></details><details class="qa" name="faq"><summary><span>Que fait l'IA, et qu'est-ce qu'elle voit ?</span><svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="qa-a"><p>Si tu cliques sur « Écrire le récit », l'IA rédige le titre de l'album, un résumé du voyage, un petit texte par jour et un titre pour chaque moment. Elle ne reçoit que le texte des messages, avec les prénoms remplacés par P1, P2… : jamais les photos, vidéos ou vocaux. Rien n'est conservé après la réponse. Sans ce clic, rien ne part.</p></div></details><details class="qa" name="faq"><summary><span>Comment imprimer l'album ou en faire un PDF ?</span><svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="qa-a"><p>Dans ton album, bouton « Livre photo ». Une mise en page est préparée : une couverture, puis une page par jour avec photos, légendes, meilleures répliques et récit. Dans la fenêtre d'impression, choisis ton imprimante ou « Enregistrer au format PDF ».</p></div></details><details class="qa" name="faq"><summary><span>C'est gratuit ? Il faut un compte ?</span><svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="qa-a"><p>Gratuit, sans compte, sans publicité et sans mesure d'audience.</p></div></details><details class="qa" name="faq"><summary><span>Mes amis peuvent-ils voir l'album ?</span><svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="qa-a"><p>Aujourd'hui, partage le PDF du livre photo avec le groupe. Un lien d'album partagé, avec réactions et commentaires en direct, est en préparation.</p></div></details><details class="qa" name="faq"><summary><span>Le groupe existait avant le voyage, je vais tout avoir ?</span><svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="qa-a"><p>Non : dans Réglages, choisis les dates du voyage et l'album ne garde que ces jours-là.</p></div></details><details class="qa" name="faq"><summary><span>Les vocaux ne se lisent pas sur mon iPhone ?</span><svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="qa-a"><p>WhatsApp enregistre les vocaux au format .opus, que certaines versions de Safari ne lisent pas. Ouvre l'album dans Chrome ou Firefox pour les écouter.</p></div></details></div>
+ </section>
+
+ <section class="final">
+  <div class="wrap final-g">
+   <img class="buddy fn-b" src="world/gull.webp" width="391" height="520" alt="" loading="lazy">
+   <div>
+    <h2 class="rv">Prêt à revivre le voyage ?</h2>
+    <p>Dépose ton export n'importe où sur cette page, ou choisis le fichier.</p>
+    <div class="hero-c"><button class="cta" id="pick2"><span class="masc"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#ffcf3a" stroke-width="1.75" stroke-linecap="round"><path d="M12 -1v2.4M12 22.6V25M-1 12h2.4M22.6 12H25M2.8 2.8l1.7 1.7M19.5 19.5l1.7 1.7M2.8 21.2l1.7-1.7M19.5 4.5l1.7-1.7"/></g><circle cx="12" cy="12" r="9" fill="#ffcf3a"/><circle class="e" cx="9" cy="10.5" r="1.4" fill="#1d1a17"/><circle class="e" cx="15" cy="10.5" r="1.4" fill="#1d1a17"/><path class="m" d="M9 15Q12 16.5 15 15" stroke="#1d1a17" stroke-width="1.75" stroke-linecap="round" fill="none"/></svg></span><span class="flip"><span><span>Créer mon album</span><span>C'est parti, je dépose !</span></span></span></button><button class="ghost" data-demo="1">Voir l'exemple</button></div>
    </div>
   </div>
  </section>
 </main>
-<footer class="night"><svg class="torn top-edge" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1440 V18 L1404 26 L1368 15 L1332 24 L1296 17 L1260 27 L1224 16 L1188 23 L1152 14 L1116 25 L1080 18 L1044 27 L1008 15 L972 22 L936 16 L900 26 L864 18 L828 24 L792 14 L756 25 L720 17 L684 27 L648 15 L612 23 L576 18 L540 26 L504 14 L468 24 L432 17 L396 27 L360 16 L324 22 L288 15 L252 25 L216 18 L180 26 L144 14 L108 23 L72 17 L36 25 L0 16Z"/></svg><div class="wrap fgrid"><div id="footx"><p class="eyebrow">Garde de nuit</p><p class="ftitle">Le hibou veille sur tes souvenirs.</p><p>Étape 1 : tout se passe dans ton navigateur. Réactions et commentaires restent sur cet appareil ; l'album partagé avec le groupe arrive à l'étape 2.</p><button class="mini" id="shareapp">Partager l'app</button></div><img class="buddy ft-b" src="world/owl.webp" width="340" height="520" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></footer>
+
+<div id="app" hidden>
+ <section class="cover" id="cover"></section>
+ <nav class="tabs glass" aria-label="Sections">
+  <div class="wrap">
+   <div class="tl" role="tablist" id="tl"><span class="ind" aria-hidden="true"></span>
+    <button role="tab" data-tab="album" aria-selected="true" aria-controls="t-album">Album</button>
+    <button role="tab" data-tab="cast" aria-selected="false" aria-controls="t-cast">Distribution</button>
+    <button role="tab" data-tab="create" aria-selected="false" aria-controls="t-create">Réglages</button>
+   </div>
+   <div class="fl" id="fl"></div>
+  </div>
+ </nav>
+ <main id="main">
+  <section class="wrap" id="t-album" role="tabpanel"></section>
+  <section class="wrap pane" id="t-cast" role="tabpanel" hidden></section>
+  <section class="wrap pane" id="t-create" role="tabpanel" hidden>
+   <p class="eyebrow">Réglages</p>
+   <h2>Réglages de l'album « <span id="setname"></span> »</h2>
+   <div class="stabs" role="tablist" aria-label="Réglages"><button role="tab" aria-selected="true" data-st="period">Période</button><button role="tab" aria-selected="false" data-st="save">Sauvegarde</button><button role="tab" aria-selected="false" data-st="data">Données</button></div>
+   <div class="spanel" data-sp="period"><p class="fine">Garde seulement les jours du voyage si le groupe existait avant ou après.</p><div class="dr"><label>Du <input type="date" id="rfrom"></label><label>au <input type="date" id="rto"></label></div><div class="btns"><button class="send" id="rapply">Appliquer la période</button><button class="mini" id="rreset">Toute la discussion</button></div></div>
+   <div class="spanel" data-sp="save" hidden><p class="fine">Tes légendes, réactions, commentaires, récit et choix de couverture restent dans ce navigateur. Sauvegarde-les pour les retrouver ailleurs.</p><div class="btns"><button class="send" id="bexp">Télécharger la sauvegarde</button><button class="mini" id="bimp">Restaurer une sauvegarde</button></div></div>
+   <div class="spanel" data-sp="data" hidden><p class="fine">Effacer supprime ce qui est gardé dans ce navigateur. L'export WhatsApp, lui, n'a jamais été copié.</p><div class="btns"><button class="mini warn" id="wipe">Effacer les réglages de cet album</button><button class="mini warn" id="wipeall">Tout effacer</button></div></div>
+  </section>
+ </main>
+</div>
+
+<footer class="night">
+ <svg class="torn top-edge" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1440 V18 L1404 26 L1368 15 L1332 24 L1296 17 L1260 27 L1224 16 L1188 23 L1152 14 L1116 25 L1080 18 L1044 27 L1008 15 L972 22 L936 16 L900 26 L864 18 L828 24 L792 14 L756 25 L720 17 L684 27 L648 15 L612 23 L576 18 L540 26 L504 14 L468 24 L432 17 L396 27 L360 16 L324 22 L288 15 L252 25 L216 18 L180 26 L144 14 L108 23 L72 17 L36 25 L0 16Z"/></svg>
+ <div class="wrap fgrid"><div id="footx"><p class="ftitle">Album de groupe</p><p>Fait pour les groupes de vacances qui envoient trop de photos. Gratuit, sans compte, rien ne quitte ton navigateur.</p><button class="mini" id="shareapp">Partager l'app</button></div></div>
+</footer>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Souvenir"><div class="lbm" id="lbm"></div><aside class="lbs glass" id="lbs"></aside></div>
 <div class="pal" id="pal" hidden role="dialog" aria-modal="true" aria-label="Rechercher"><div class="pbox glass"><div class="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pq" placeholder="Un jour, une personne, « coucher de soleil »…" autocomplete="off" aria-controls="plist"><kbd>Échap</kbd></div><div class="plist" id="plist" role="listbox"></div></div></div>
+<div class="dlg" id="aidlg" hidden role="dialog" aria-modal="true" aria-labelledby="aidt"><div class="dbox"><span class="aib">✦ IA</span><h3 id="aidt">Écrire le récit avec l'IA ?</h3><p>Pour écrire le récit, le <b>texte</b> des messages est envoyé à l'IA (Claude, via Vercel), avec les prénoms remplacés par P1, P2… Les photos, vidéos et vocaux ne partent pas. Rien n'est conservé.</p><label class="rem"><input type="checkbox" id="airem"> Ne plus me demander</label><div class="btns"><button class="send" id="aigo">Écrire le récit</button><button class="mini" id="aino">Annuler</button></div></div></div>
+<div id="book" aria-hidden="true"></div>
 <div class="toast glass" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="vendor/jszip.min.js"></script>
 <script src="app.js"></script>
