@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;600;700&family=Caveat:wght@600&display=swap">
+<style>
+:root{--ink:#3a2418;--muted:#7a6453;--paper:#fffaf1;--bg:#f6efe4;--sea:#2c7a80;--sun:#f2b53a;--terra:#b9532f;--dark:#231a15}
+*{box-sizing:border-box;margin:0}
+body{background:#999;font-family:Figtree,sans-serif;color:var(--ink)}
+.post{width:1080px;height:1350px;position:relative;overflow:hidden;margin:0 0 40px;background:var(--bg)}
+.grain::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2{font-family:Fraunces,serif;font-weight:800;letter-spacing:-.035em;line-height:1.02}
+.ey{font:700 24px Figtree;letter-spacing:.18em;text-transform:uppercase;color:var(--sea);display:flex;align-items:center;gap:16px}
+.ey::before{content:"";width:40px;height:3px;background:currentColor;border-radius:3px}
+.brand{position:absolute;left:80px;bottom:64px;display:flex;align-items:center;gap:16px;font:800 32px Fraunces,serif;z-index:5}
+.brand svg{width:48px;height:48px}
+.url{position:absolute;right:80px;bottom:70px;font:600 26px Figtree;color:var(--muted);z-index:5}
+.pol{position:absolute;background:#fff;padding:16px 16px 70px;box-shadow:0 30px 50px -20px rgba(30,40,40,.55)}
+.pol img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.pol span{position:absolute;left:20px;right:20px;bottom:12px;font:600 40px/1 Caveat,cursive;white-space:nowrap;overflow:hidden}
+.bud{position:absolute;filter:drop-shadow(0 20px 20px rgba(58,36,24,.3))}
+.cap{display:inline-flex;align-items:center;height:.86em;border-radius:999px;vertical-align:middle;overflow:hidden;box-shadow:0 0 0 6px var(--paper),0 10px 20px rgba(58,36,24,.25);position:relative;top:-.06em;margin:0 .1em}
+.cap img{height:100%;width:1.5em;object-fit:cover}
+.wv{background:var(--sun);padding:0 .25em;gap:.06em;transform:rotate(3deg)}
+.wv i{width:.06em;background:var(--dark);border-radius:4px}
+.cta{display:inline-flex;align-items:center;gap:18px;padding:12px 36px 12px 12px;border-radius:999px;background:var(--dark);color:#fff;font:600 32px Figtree;box-shadow:0 16px 30px -12px rgba(35,26,21,.7)}
+.cta b{width:64px;height:64px;border-radius:50%;background:#3a2c24;display:grid;place-items:center}
+.cta b svg{width:44px;height:44px;overflow:visible}
+
+/* 1 hook */
+.p1{background:radial-gradient(110% 70% at 90% 0%,rgba(242,181,58,.25),transparent 60%),var(--bg)}
+.p1 .t{position:absolute;left:80px;top:96px;right:80px}
+.p1 h1{font-size:112px;margin-top:28px}
+.p1 .scene{position:absolute;left:60px;right:60px;top:690px;height:560px;border-radius:48px;background:url(../album-prototype/world/coast.webp) 70% 100%/cover;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+
+/* 2 steps */
+.p2{background:url(../album-prototype/world/beach.webp) center 80%/cover}
+.p2::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,244,236,.95) 0,rgba(255,244,236,.85) 55%,rgba(255,244,236,.2))}
+.p2 .t{position:absolute;left:80px;right:80px;top:96px}
+.p2 h2{font-size:96px;margin:26px 0 54px}
+.st{display:flex;gap:32px;align-items:flex-start;background:var(--paper);border-radius:36px;padding:34px 40px;margin-bottom:24px;box-shadow:0 20px 40px -24px rgba(58,36,24,.5)}
+.st b{flex:none;width:76px;height:76px;border-radius:50%;background:var(--dark);color:#ffcf3a;display:grid;place-items:center;font:800 38px Fraunces}
+.st strong{display:block;font:800 42px/1.1 Fraunces,serif;letter-spacing:-.02em}
+.st small{display:block;font-size:28px;color:var(--muted);margin-top:8px;line-height:1.35}
+
+/* 3 AI */
+.p3 .t{position:absolute;left:80px;right:80px;top:96px}
+.p3 h2{font-size:100px;margin-top:26px}
+.card{position:absolute;left:80px;right:80px;top:560px;background:var(--paper);border-radius:44px;padding:56px;box-shadow:0 40px 70px -40px rgba(58,36,24,.6)}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:10px;border-radius:44px 44px 0 0;background:linear-gradient(90deg,var(--sun),var(--terra),var(--sea))}
+.aib{display:inline-flex;padding:10px 22px;border-radius:999px;background:linear-gradient(100deg,#fdf0c8,#f7dc8f);color:#6a4a10;font:700 26px Figtree}
+.card h3{font:800 58px/1.05 Fraunces,serif;letter-spacing:-.02em;margin:24px 0 18px}
+.card p{font-size:32px;line-height:1.5}
+.card p:not(.priv)::after{content:"";display:inline-block;width:4px;height:1em;background:var(--terra);vertical-align:-4px;margin-left:4px}
+.tags{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.tags span{padding:10px 20px;border-radius:999px;background:#efe4d2;font:600 24px Figtree}
+.priv{margin-top:26px;font-size:24px;color:var(--muted)}
+
+/* 4 book */
+.p4{background:linear-gradient(180deg,var(--bg),#efe4d2)}
+.p4 .t{position:absolute;left:80px;right:80px;top:96px}
+.p4 h2{font-size:96px;margin-top:26px}
+.book{position:absolute;left:100px;right:100px;top:470px;height:580px;display:grid;grid-template-columns:1fr 1fr;filter:drop-shadow(0 40px 40px rgba(58,36,24,.35));transform:rotate(-2deg)}
+.pg{background:#fffdf8;padding:40px;overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:16px}
+.pl{background:var(--sea);color:#fff;border-radius:18px 4px 4px 18px;justify-content:flex-end}
+.pl img{flex:1 1 0;height:0;min-height:0;width:100%;object-fit:cover;border:10px solid #fff;transform:rotate(-2deg)}
+.pl b{font:800 44px/1 Fraunces,serif}.pl small{font-size:22px;opacity:.85}
+.pr{border-radius:4px 18px 18px 4px;box-shadow:inset 24px 0 30px -24px rgba(0,0,0,.3)}
+.pr b{font:800 36px Fraunces}.pr i{font:500 22px/1.4 Fraunces,serif;color:var(--muted)}
+.gg{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;flex:1 1 0;min-height:0}.gg img{min-height:0}.gg img{width:100%;height:100%;object-fit:cover}
+.pr q{font:600 30px Caveat,cursive;color:var(--terra)}
+
+/* 5 privacy */
+.p5{background:#16313b url(../album-prototype/world/night.webp) center 40%/cover;color:#f3ebdf}
+.p5::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,32,40,.95) 0,rgba(14,32,40,.75) 60%,rgba(14,32,40,.4))}
+.p5 .t{position:absolute;left:80px;right:80px;top:96px}
+.p5 .ey{color:#f2b53a}
+.p5 h2{font-size:108px;margin:26px 0 56px}
+.pr3 li{list-style:none;padding:30px 36px;border-radius:30px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14);margin-bottom:20px;font-size:28px;color:#d9cfc2;line-height:1.4}
+.pr3 b{display:block;color:#fff;font:700 38px/1.2 Fraunces,serif;margin-bottom:6px}
+.pr3{padding:0;max-width:760px}
+.p5 .brand,.p5 .url{color:#f3ebdf}
+</style></head><body>
+
+<!-- 1. hook -->
+<section class="post p1 grain" id="post1">
+ <div class="t"><p class="ey">Pour les groupes de vacances</p>
+ <h1>Ton groupe WhatsApp <span class="cap"><img src="../album-prototype/world/p-tram.webp"></span> devient l'album <span class="cap wv"><i style="height:40%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:95%"></i><i style="height:60%"></i><i style="height:35%"></i><i style="height:75%"></i></span> de tes vacances.</h1></div>
+ <div class="scene">
+  <div class="pol" style="left:40px;top:60px;width:300px;transform:rotate(-8deg)"><img src="../album-prototype/world/p-cliff.webp"><span>Benagil, on y est !</span></div>
+  <div class="pol" style="left:330px;top:20px;width:320px;transform:rotate(3deg);z-index:2"><img src="../album-prototype/world/p-sunset.webp"><span>Miradouro, 20h47</span></div>
+  <div class="pol" style="left:630px;top:80px;width:290px;transform:rotate(9deg)"><img src="../album-prototype/world/p-pasteis.webp"><span>Pastéis n°1</span></div>
+  <img class="bud" src="../album-prototype/world/crab.webp" style="right:-10px;bottom:-30px;width:240px;z-index:3">
+ </div>
+</section>
+
+<!-- 2. how -->
+<section class="post p2" id="post2">
+ <div class="t" style="z-index:2"><p class="ey">Comment ça marche</p>
+ <h2>Trois gestes, et le voyage se raconte tout seul.</h2>
+ <div class="st"><b>1</b><span><strong>Exporte la discussion</strong><small>Dans WhatsApp : nom du groupe, « Exporter la discussion », avec les médias.</small></span></div>
+ <div class="st"><b>2</b><span><strong>Dépose le .zip</strong><small>Ouvert dans ton navigateur. Rien n'est envoyé.</small></span></div>
+ <div class="st"><b>3</b><span><strong>Feuillette, écoute, imprime</strong><small>Photos, vocaux et répliques, rangés jour par jour.</small></span></div>
+ </div>
+ <img class="bud" src="../album-prototype/world/gull.webp" style="right:70px;bottom:130px;width:200px;z-index:2">
+ <div class="brand" style="z-index:3"><svg viewBox="0 0 32 32"><rect x="5" y="4" width="20" height="24" rx="2" fill="#fffdf8" transform="rotate(-8 15 16)"/><rect x="8" y="7" width="14" height="13" fill="#ffcf3a" transform="rotate(-8 15 16)"/><circle cx="19" cy="11" r="3" fill="#fff" transform="rotate(-8 15 16)"/></svg>Album de groupe</div>
+</section>
+
+<!-- 3. AI -->
+<section class="post p3 grain" id="post3">
+ <div class="t"><p class="ey">Nouveau</p>
+ <h2>L'IA écrit le récit de ton voyage.</h2></div>
+ <div class="card"><span class="aib">✦ Écrit par l'IA</span>
+  <h3>Cinq jours entre Lisbonne et l'Algarve</h3>
+  <p>Un taxi à 6 h 42, un tram qui grimpe trop fort et huit pastéis de nata « pour goûter ». Le deuxième jour, la voiture file vers le sud, playlist contestée en fond sonore</p>
+  <div class="tags"><span>Matin · Le taxi de l'aube</span><span>Midi · Huit pastéis</span><span>Soirée · Fado dans la ruelle</span></div>
+  <p class="priv">Elle ne lit que le texte, prénoms masqués. Jamais les photos ni les vocaux.</p>
+ </div>
+ <img class="bud" src="../album-prototype/world/octopus.webp" style="right:40px;top:380px;width:210px;transform:rotate(8deg)">
+</section>
+
+<!-- 4. book -->
+<section class="post p4 grain" id="post4">
+ <div class="t"><p class="ey">Livre photo</p>
+ <h2>Le voyage, en PDF ou sur papier.</h2></div>
+ <div class="book">
+  <div class="pg pl"><img src="../album-prototype/world/p-village.webp"><b>Lisbonne &amp; Algarve</b><small>11 – 15 juillet 2026</small></div>
+  <div class="pg pr"><b>Jour 1</b><i>Un taxi à l'aube, un tram jaune et beaucoup trop de pastéis.</i><div class="gg"><img src="../album-prototype/world/p-tram.webp"><img src="../album-prototype/world/p-city.webp"><img src="../album-prototype/world/p-pasteis.webp"><img src="../album-prototype/world/p-street.webp"></div><q>le plus beau coucher de soleil de ma vie</q></div>
+ </div>
+ <img class="bud" src="../album-prototype/world/otter.webp" style="right:80px;bottom:50px;width:120px">
+ <div class="brand"><svg viewBox="0 0 32 32"><rect x="5" y="4" width="20" height="24" rx="2" fill="#fffdf8" transform="rotate(-8 15 16)"/><rect x="8" y="7" width="14" height="13" fill="#ffcf3a" transform="rotate(-8 15 16)"/><circle cx="19" cy="11" r="3" fill="#fff" transform="rotate(-8 15 16)"/></svg>Album de groupe</div>
+</section>
+
+<!-- 5. privacy -->
+<section class="post p5" id="post5">
+ <div class="t" style="z-index:2"><p class="ey">Confidentialité</p>
+ <h2>Tes souvenirs restent chez toi.</h2>
+ <ul class="pr3">
+  <li><b>Lu dans ton navigateur.</b>Le .zip n'est jamais envoyé : photos, vidéos et vocaux restent sur ton appareil.</li>
+  <li><b>L'IA seulement si tu la demandes.</b>Texte seul, prénoms masqués, rien n'est gardé.</li>
+  <li><b>Gratuit. Ni compte, ni pub.</b>Tu déposes, tu feuillettes, tu imprimes.</li>
+ </ul></div>
+ <img class="bud" src="../album-prototype/world/owl.webp" style="right:60px;bottom:120px;width:230px;z-index:2">
+ <div class="url" style="z-index:3">album-de-groupe.vercel.app</div>
+</section>
+
+<!-- 6. CTA -->
+<section class="post p1 grain" id="post6" style="background:url(../album-prototype/world/coast.webp) 70% 100%/cover">
+ <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(246,239,228,.96) 0,rgba(246,239,228,.85) 45%,rgba(246,239,228,0) 75%)"></div>
+ <div class="t" style="position:absolute;left:80px;right:80px;top:110px">
+  <p class="ey">Après les vacances</p>
+  <h1 style="font-size:104px;margin:28px 0 40px">2 400 messages, 380 photos. Et un album en 30 secondes.</h1>
+  <span class="cta"><b><svg viewBox="0 0 24 24"><g stroke="#ffcf3a" stroke-width="1.75" stroke-linecap="round"><path d="M12 -1v2.4M12 22.6V25M-1 12h2.4M22.6 12H25M2.8 2.8l1.7 1.7M19.5 19.5l1.7 1.7M2.8 21.2l1.7-1.7M19.5 4.5l1.7-1.7"/></g><circle cx="12" cy="12" r="9" fill="#ffcf3a"/><circle cx="9" cy="10.5" r="1.4" fill="#1d1a17"/><circle cx="15" cy="10.5" r="1.4" fill="#1d1a17"/><path d="M7.5 14.2Q12 18.6 16.5 14.2" stroke="#1d1a17" stroke-width="1.75" stroke-linecap="round" fill="none"/></svg></b>album-de-groupe.vercel.app</span>
+ </div>
+ <div style="position:absolute;left:0;right:0;bottom:60px;height:420px;display:flex;justify-content:center;align-items:flex-end">
+  <img class="bud" src="../album-prototype/world/seal.webp" style="position:relative;height:250px">
+  <img class="bud" src="../album-prototype/world/rooster.webp" style="position:relative;height:300px">
+  <img class="bud" src="../album-prototype/world/crab.webp" style="position:relative;height:220px">
+  <img class="bud" src="../album-prototype/world/gull.webp" style="position:relative;height:300px">
+  <img class="bud" src="../album-prototype/world/otter.webp" style="position:relative;height:280px">
+ </div>
+</section>
+</body></html>
