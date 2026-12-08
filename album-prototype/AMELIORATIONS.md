@@ -206,6 +206,16 @@ Images générées avec Magnific, puis détourées ; elles sont rangées dans `w
 - **Bandeau confidentialité et FAQ** (8 questions, une réponse ouverte à la fois), puis un dernier appel à l'action.
 - **Bouton principal** : fond neutre brun-noir, reflet métallique qui circule en boucle, mascotte qui saute au survol, texte qui change.
 - **Récit écrit par l'IA** (Gemini Flash Lite, fonction `api/story.mjs`, même réglage que The Unfinished) : titre, résumé, un texte et un titre par jour, un nom pour chaque moment. L'IA ne reçoit que le texte, avec les prénoms remplacés par P1, P2… : jamais les médias. Le consentement est demandé avant le premier envoi, le serveur limite à 12 demandes par heure et ne garde rien. Les titres modifiés à la main restent prioritaires.
-- **Livre photo PDF / impression** : une couverture, puis une page par jour avec le récit, les photos légendées, les répliques et les vocaux. On l'obtient par « Enregistrer au format PDF » dans la fenêtre d'impression.
 - **Allègement** : les personnages qui dépassaient de chaque jour et les tampons ont été retirés, le diaporama est passé dans les actions de la couverture, et les réglages sont rangés en 3 onglets (Période, Sauvegarde, Données).
 - **Photos de démo refaites** : les dessins plats en 2D sont remplacés par 27 photos de dioramas en papier-mâché et feutrine (`world/p-*.webp`), dans le même univers que les personnages. Elles servent à l'album d'exemple, à l'accueil et au livre photo.
+
+## Livre photo : un atelier complet
+
+L'ancien livre (une page A4 par jour, en flux) laissait des blancs et des coupures. Il est remplacé par un atelier de mise en page.
+
+- **Mise en page automatique** à partir de l'album : couverture (photo favorite, titre, dates), page d'ouverture (résumé de l'IA ou chiffres du voyage, les voyageurs), puis pour chaque jour un début de chapitre (titre et récit de l'IA, ou la meilleure réplique, avec la meilleure photo), des pages de 1 à 4 photos légendées, une page réplique, et une page de fin.
+- **Tout se modifie** : changer la mise en page d'une page (1, 2, 3 ou 4 photos, début de journée, réplique, texte), avancer, reculer, dupliquer, supprimer ou ajouter une page ; remplacer une photo depuis le bac (clic ou glisser-déposer), la recadrer en la glissant, l'afficher en entier ; écrire directement sur la page (titres, récits, légendes). Une zone vide n'est pas imprimée.
+- **Vue en double page** comme un vrai livre, miniatures de toutes les pages, une seule page à la fois sur téléphone. Le livre est gardé dans le navigateur ; « Refaire la mise en page » repart de l'album.
+- **Deux formats de livre photo standard** : carré 21,6 cm et paysage 27,9 × 21,6 cm. Toutes les tailles sont relatives à la page, donc l'écran, les miniatures et le papier sont identiques.
+- **PDF à la taille exacte**, une page du livre par feuille. « Commander le livre » produit la version imprimeur avec 3 mm de fond perdu et explique les 3 étapes chez un imprimeur de livres photo qui accepte les PDF.
+- Test : 8 nouvelles vérifications (mise en page, couverture, changement de gabarit, photo remplacée, légende gardée, PDF complet, fermeture).

@@ -177,7 +177,7 @@ function renderCover(){
   <h1 id="ttl" contenteditable="true" spellcheck="false" title="Clique pour renommer" aria-label="Titre de l'album, modifiable">${esc(title)}</h1>
   <div class="dates">${first?(first.getTime()===last.getTime()?fmtD(first):'Du '+fmtD(first)+' au '+fmtD(last)):'Aucun message sur cette période'}</div>
   ${A.days.length?`<p class="lede">${sentence()}</p>`:''}
-  ${A.days.length?`<div class="acts">${FLAT.length?`<button class="act" id="slides2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>Diaporama</button>`:''}<button class="act" id="printb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M8 14h8v6H8z"/></svg>Livre photo · PDF</button><button class="act ai" id="aib2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/></svg>${AI()?'Récit écrit':'Écrire le récit'}</button></div>`:''}
+  ${A.days.length?`<div class="acts">${FLAT.length?`<button class="act" id="slides2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>Diaporama</button>`:''}<button class="act" id="printb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M8 14h8v6H8z"/></svg>Livre photo</button><button class="act ai" id="aib2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/></svg>${AI()?'Récit écrit':'Écrire le récit'}</button></div>`:''}
   ${nF?`<div class="fan">${fan.map((m,i)=>`<button data-open="${FLAT.indexOf(m)}" aria-label="Ouvrir : ${esc(capOf(m)||m.who)}" style="--x:${nF===1?50:14+i*(72/(nF-1))}%;--y:${i%2?20:0}px;--r:${(i%2?4:-5)+(i-nF/2)}deg;--d:${i*.08}s">${thumbUrl(m)?`<img src="${m.file.url}" alt="">`:`<video src="${m.file.url}#t=0.1" muted playsinline preload="metadata"></video>`}<span>${esc(capOf(m)||m.who)}</span></button>`).join('')}</div>`:'<div style="height:70px"></div>'}
  </div>
  ${buddy('crab','cv-crab')}${torn(3)}`;
@@ -303,7 +303,7 @@ function palItems(q){
  L.push({g:'Actions',i:'act',l:'Créer mon album',s:'Déposer un export',run:()=>$('#file').click()});
  if(FLAT.length)L.push({g:'Actions',i:'play',l:'Lancer le diaporama',s:'Plein écran, 4 s par souvenir',run:()=>startShow()});
  L.push({g:'Actions',i:'cast',l:'Voir qui a fait l\'album',s:'Distribution',run:()=>setTab('cast')});
- L.push({g:'Actions',i:'dl',l:'Livre photo (PDF ou impression)',s:'Une page par jour',run:()=>printBook()});
+ L.push({g:'Actions',i:'dl',l:'Livre photo',s:'Mise en page, PDF, commande',run:()=>openBook()});
  L.push({g:'Actions',i:'act',l:AI()?'Réécrire le récit avec l\'IA':'Écrire le récit avec l\'IA',s:'Texte seulement, prénoms masqués',run:()=>askAI()});
  L.push({g:'Actions',i:'dl',l:'Sauvegarder mes réglages',s:'Légendes, réactions, commentaires',run:()=>exportBackup()});
  if(navigator.share||navigator.clipboard)L.push({g:'Actions',i:'share',l:'Partager l\'app',s:'Envoyer le lien au groupe',run:()=>shareApp()});
@@ -364,7 +364,7 @@ document.addEventListener('click',e=>{
   case 'home':e.preventDefault();history.pushState(null,'',location.pathname);view('landing');return;
   case 'demo':if(A&&!A.demo){view('app');history.pushState(null,'','#album')}else demo();return;
   case 'slides2':startShow();return;
-  case 'printb':case 'printb2':printBook();return;
+  case 'printb':case 'printb2':openBook();return;
   case 'aib2':case 'aiw':if(AI()&&t.id==='aib2'){$('.story')?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});return}askAI();return;
   case 'aire':askAI();return;
   case 'aidel':store.del(K('ai'));render();toast('Récit retiré.',2000);return;
@@ -473,29 +473,161 @@ function storyCard(){
  if(aiBusy)return `<section class="story busy" aria-busy="true"><span class="aib">✦ L'IA écrit le récit…</span><div class="sk"><i></i><i></i><i></i></div><p class="sm">Elle lit ${plural(A.msgs.filter(m=>!m.skip).length,'message','messages')}, prénoms masqués. Une dizaine de secondes.</p></section>`;
  const s=AI();
  if(!s&&Date.now()-store.get('va:aioff',0)<36e5)return `<section class="story inv off"><div><span class="aib">✦ Bientôt</span><h2>Le récit par l'IA arrive bientôt</h2><p>Il n'est pas encore activé sur ce site. Ton album, le diaporama et le livre photo marchent sans lui.</p></div><button class="mini" id="aiw">Réessayer</button></section>`;
- if(s)return `<section class="story"><span class="aib">✦ Le récit du voyage · écrit par l'IA</span>${s.title?`<h2>${esc(s.title)}</h2>`:''}<p>${esc(s.summary||'')}</p><div class="sr"><button class="mini" id="printb2">Mettre dans le livre photo</button><button class="mini" id="aire">Réécrire</button><button class="mini" id="aidel">Retirer</button></div></section>`;
+ if(s)return `<section class="story"><span class="aib">✦ Le récit du voyage · écrit par l'IA</span>${s.title?`<h2>${esc(s.title)}</h2>`:''}<p>${esc(s.summary||'')}</p><div class="sr"><button class="mini" id="printb2">Voir dans le livre photo</button><button class="mini" id="aire">Réécrire</button><button class="mini" id="aidel">Retirer</button></div></section>`;
  return `<section class="story inv"><div><span class="aib">✦ Nouveau</span><h2>Laisse l'IA raconter le voyage</h2><p>Un titre, un résumé, quelques lignes par jour et un nom pour chaque moment. Elle ne lit que le texte, prénoms masqués : jamais les photos ni les vocaux.</p></div><button class="cta sm" id="aiw"><span class="spark" aria-hidden="true">✦</span>Écrire le récit</button></section>`;
 }
 
-/* ---------- photo book: print or save as PDF ---------- */
-async function printBook(){
+/* ---------- photo book studio: an automatic layout, then every page can be edited ---------- */
+const BK_FMT={sq:{w:216,h:216,l:'Carré 21,6 × 21,6 cm'},ls:{w:279,h:216,l:'Paysage 27,9 × 21,6 cm'}};
+const BK_LAY={cover:{n:1,l:'Couverture'},intro:{n:1,l:'Ouverture'},opener:{n:1,l:'Début de journée'},p1:{n:1,l:'1 photo'},p2:{n:2,l:'2 photos'},p3:{n:3,l:'3 photos'},p4:{n:4,l:'4 photos'},quote:{n:0,l:'Réplique'},text:{n:0,l:'Texte'},end:{n:0,l:'Fin'}};
+const BK_PICK=['p1','p2','p3','p4','opener','quote','text'];
+const BK_ICO={p1:'<rect x="3" y="3" width="18" height="18" rx="1"/>',p2:'<rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/>',p3:'<rect x="3" y="4" width="10" height="16" rx="1"/><rect x="15" y="4" width="6" height="7" rx="1"/><rect x="15" y="13" width="6" height="7" rx="1"/>',p4:'<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',opener:'<path d="M4 5h9M4 8h6"/><rect x="4" y="11" width="16" height="9" rx="1"/>',quote:'<path d="M7 9h3v4c0 2-1 3-3 3M14 9h3v4c0 2-1 3-3 3"/>',text:'<path d="M5 6h14M5 10h14M5 14h10M5 18h7"/>'};
+let BK=null,bsel=0,bslot=null,bkSaveT=0;
+const bkUid=()=>Math.random().toString(36).slice(2,9);
+const bkPool=()=>A.flat.filter(m=>m.file&&(m.kind==='photo'||(m.kind==='video'&&m.file.demo)));
+const bkMedia=a=>a&&A.flat.find(m=>m.att===a);
+const bkSave=()=>{clearTimeout(bkSaveT);bkSaveT=setTimeout(()=>store.set(K('book'),BK),250)};
+const cap1=s=>s?s[0].toUpperCase()+s.slice(1):'';
+function bkDates(){const f=A.days[0].date,l=A.days.at(-1).date;const o={day:'numeric',month:'long'};return f.getTime()===l.getTime()?fmtD(f):`${f.toLocaleDateString('fr-FR',o)} – ${l.toLocaleDateString('fr-FR',{...o,year:'numeric'})}`}
+function bkBuild(fmt){
+ const s=AI(),pool=bkPool(),fv=favs(),used=new Set();
+ const take=m=>{if(m)used.add(m.att);return m?{a:m.att,x:50,y:50}:null};
+ const best=list=>list.find(m=>fv.includes(m.att)&&!used.has(m.att))||list.find(m=>capOf(m)&&!used.has(m.att))||list.find(m=>!used.has(m.att));
+ const score=m=>(LAUGH.test(m.text)?3:0)+Math.min(m.text.length,120)/40;
+ const P=[];
+ const cov=best(pool.filter(m=>fv.includes(m.att)))||best(pool.filter(m=>m.day===A.days[Math.floor(A.days.length/2)]))||best(pool);
+ P.push({t:'cover',ph:[take(cov)],tx:{kick:'Souvenirs de vacances',title:store.get(K('title'),s?.title||A.title),sub:bkDates()}});
+ const op=best(pool);
+ P.push({t:'intro',ph:[take(op)],tx:{kick:'Le voyage',title:`${plural(A.days.length,'jour','jours')}, ${plural(A.people.length,'ami','amis')}`,body:s?.summary||`${plural(pool.length,'photo','photos')} et ${plural(A.msgs.filter(m=>!m.att&&!m.skip).length,'message','messages')} échangés. Voici ce qu'on en garde.`,who:A.people.join(' · '),cap0:op?capOf(op):''}});
+ A.days.forEach((d,i)=>{
+  const ds=s?.days?.find(x=>x.day===i+1),dp=pool.filter(m=>m.day===d&&visible(m));
+  const qs=d.moments.flatMap(mo=>mo.msgs.filter(m=>!m.att&&!m.skip&&!m.place&&m.text.length>14)).sort((a,b)=>score(b)-score(a));
+  const o=take(best(dp));const om=o&&bkMedia(o.a);
+  P.push({t:'opener',ph:[o],tx:{kick:'Jour '+(i+1),date:cap1(fmtD(d.date)),title:ds?.title||'',body:ds?.story||(qs[0]?`« ${qs[0].text} »  ${qs[0].who}`:''),cap0:om?capOf(om):''}});
+  if(!ds?.story&&qs[0])qs.shift();
+  const rest=dp.filter(m=>!used.has(m.att));const seq=[3,4,2,1,4,3,2];let k=0,j=(i*2)%seq.length;
+  while(k<rest.length){const left=rest.length-k;let n=left<=4?left:seq[j++%seq.length];if(left-n===1&&n<4)n++;
+   const grp=rest.slice(k,k+n);k+=n;const tx={};grp.forEach((m,x)=>tx['cap'+x]=capOf(m));P.push({t:'p'+grp.length,ph:grp.map(take),tx})}
+  if(qs[0]&&dp.length>=3)P.push({t:'quote',ph:[],tx:{body:qs[0].text,who:`${qs[0].who}, ${fmtT(qs[0].t)}`}});
+ });
+ P.push({t:'end',ph:[],tx:{kick:'Merci',title:'À la prochaine aventure',body:A.people.join(', '),foot:'Fait avec Album de groupe'}});
+ return {v:1,fmt:fmt||'sq',pages:P.map(p=>({id:bkUid(),...p}))};
+}
+function bkField(pg,k,cls,ph,mode,tag='div'){
+ const v=pg.tx[k]||'';if(mode!=='ed'&&!v)return '';
+ return `<${tag} class="${cls}"${mode==='ed'?` contenteditable="plaintext-only" spellcheck="false" data-k="${k}" data-ph="${ph}"`:''}>${esc(v)}</${tag}>`;
+}
+function bkSlot(pg,pi,si,mode,capCls='sl-c'){
+ const s=pg.ph[si],m=s&&bkMedia(s.a),on=mode==='ed'&&bslot&&bslot.pi===pi&&bslot.si===si;
+ return `<figure class="sl${on?' on':''}${m?'':' none'}" data-si="${si}">${m?`<img src="${m.file.url}" alt="" draggable="false" style="object-position:${s.x}% ${s.y}%${s.fit==='contain'?';object-fit:contain':''}">`:mode==='ed'?`<span class="sl-e">+ Photo</span>`:''}${capCls?bkField(pg,'cap'+si,capCls,'Légende',mode,'figcaption'):''}</figure>`;
+}
+function bkPage(pg,pi,mode){
+ const f=BK_FMT[BK.fmt],t=pg.t,folio=!['cover','p1','end'].includes(t)?`<span class="fo">${pi}</span>`:'';
+ const F=(k,c,ph,tag)=>bkField(pg,k,c,ph,mode,tag),S=(si,c)=>bkSlot(pg,pi,si,mode,c);
+ let h='';
+ if(t==='cover')h=`<div class="cv-ph">${S(0,'')}</div><div class="cv-t">${F('kick','kk','Sur-titre')}${F('title','tt','Titre du livre','h1')}${F('sub','sb','Dates')}</div>`;
+ else if(t==='intro')h=`<div class="pad">${F('kick','kk','Sur-titre')}${F('title','tt','Titre','h2')}${F('body','bd','Quelques mots sur le voyage')}${F('who','who','Les voyageurs')}</div><div class="in-ph">${S(0)}</div>`;
+ else if(t==='opener')h=`<div class="pad"><div class="op-h">${F('kick','op-n','Jour')}${F('date','op-d','Date')}</div>${F('title','tt','Titre de la journée','h2')}${F('body','bd','Le récit de la journée')}<div class="op-ph">${S(0)}</div></div>`;
+ else if(t==='p1')h=S(0,'sl-c ov');
+ else if(/^p[234]$/.test(t))h=`<div class="pad g g${BK_LAY[t].n}">${[...Array(BK_LAY[t].n)].map((_,i)=>S(i)).join('')}</div>`;
+ else if(t==='quote')h=`<div class="pad q"><span class="qm" aria-hidden="true">“</span>${F('body','quo','La réplique')}${F('who','who','Qui, quand')}</div>`;
+ else if(t==='text')h=`<div class="pad tx">${F('title','tt','Titre','h2')}${F('body','bd','Ton texte')}</div>`;
+ else if(t==='end')h=`<div class="pad en">${F('kick','kk','Sur-titre')}${F('title','tt','Titre','h2')}${F('body','who','Les voyageurs')}${F('foot','sig','Signature')}</div>`;
+ return `<div class="bp bp-${t}${mode==='pr'?' pr':''}" data-pi="${pi}" style="--r:${f.w/f.h}">${h}${folio}</div>`;
+}
+function bkSpreads(){const n=BK.pages.length,S=[[0]];for(let i=1;i<n;i+=2)S.push(i+1<n?[i,i+1]:[i]);return S}
+function openBook(){
  if(!A||!A.days.length)return;
- const s=AI(),title=store.get(K('title'),s?.title||A.title),first=A.days[0].date,last=A.days.at(-1).date;
- const pic=m=>m.att&&m.file&&['photo','video'].includes(m.kind)&&thumbUrl(m)&&visible(m);
- const cov=A.flat.filter(pic).slice(0,4);
- let h=`<section class="bk-cover"><p class="bk-ey">Souvenirs de vacances</p><h1>${esc(title)}</h1><p class="bk-d">${first.getTime()===last.getTime()?fmtD(first):'Du '+fmtD(first)+' au '+fmtD(last)}</p>${s?.summary?`<p class="bk-s">${esc(s.summary)}</p>`:''}<div class="bk-cg n${cov.length}">${cov.map(m=>`<img src="${m.file.url}" alt="">`).join('')}</div><p class="bk-p">${A.people.map(esc).join(' · ')}</p></section>`;
- A.days.forEach((d,i)=>{const ds=s?.days?.find(x=>x.day===i+1);
-  h+=`<section class="bk-day"><header><span>Jour ${i+1}</span><h2>${esc(ds?.title||fmtD(d.date))}</h2>${ds?.title?`<small>${fmtD(d.date)}</small>`:''}</header>${ds?.story?`<p class="bk-st">${esc(ds.story)}</p>`:''}`;
-  for(const mo of d.moments){const it=mo.items.filter(visible);if(!it.length)continue;const ph=it.filter(pic),q=it.filter(m=>!m.att&&!m.place),vo=it.filter(m=>m.kind==='audio');
-   h+=`<div class="bk-mo"><h3>${esc(moTitle(mo))}<small>${fmtT(mo.start)}</small></h3>${ph.length?`<div class="bk-g n${Math.min(ph.length,4)}">${ph.map(m=>`<figure><img src="${m.file.url}" alt="">${capOf(m)?`<figcaption>${esc(capOf(m))}</figcaption>`:''}</figure>`).join('')}</div>`:''}${q.map(m=>`<blockquote>${esc(m.text)}<cite>${esc(m.who)}, ${fmtT(m.t)}</cite></blockquote>`).join('')}${vo.map(m=>`<p class="bk-vo">🎙 Vocal de ${esc(m.who)}${m.file.dur?' · '+m.file.dur:''}${capOf(m)?' : « '+esc(capOf(m))+' »':''}</p>`).join('')}</div>`}
-  h+=`</section>`});
- h+=`<section class="bk-end"><p>Fait avec Album de groupe</p></section>`;
- const b=$('#book');b.innerHTML=h;toast('Préparation du livre photo…',0);
- await Promise.all([...b.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):null));
- toast('Dans la fenêtre qui s\'ouvre : ton imprimante, ou « Enregistrer au format PDF ».',5000);
- setTimeout(()=>window.print(),120);
+ BK=store.get(K('book'),null);if(!BK||!BK.pages?.length)BK=bkBuild();bsel=0;bslot=null;
+ lastFocus=document.activeElement;$('#bk').hidden=false;document.body.style.overflow='hidden';bkDraw();$('#bkx').focus();
+}
+function closeBook(){$('#bk').hidden=true;$('#bkord').hidden=true;document.body.style.overflow='';store.set(K('book'),BK);lastFocus?.focus?.()}
+function bkDraw(){
+ const sp=bkSpreads(),cur=sp.find(s=>s.includes(bsel))||sp[0],mob=matchMedia('(max-width:900px)').matches;
+ $('#bkfmt').value=BK.fmt;$('#bkn').textContent=plural(BK.pages.length,'page','pages')+' · '+BK_FMT[BK.fmt].l;
+ $('#bkpages').innerHTML=sp.map(s=>`<div class="bk-sp${s.includes(bsel)?' on':''}${s.length<2?' one':''}">${s.map(i=>`<button class="bk-th${i===bsel?' on':''}" data-bp="${i}" aria-label="Page ${i+1}, ${BK_LAY[BK.pages[i].t].l}">${bkPage(BK.pages[i],i,'th')}</button>`).join('')}</div>`).join('');
+ const show=mob?[bsel]:cur;
+ $('#bkstage').innerHTML=`<div class="spread" style="--cols:${show.length}">${show.map(i=>bkPage(BK.pages[i],i,'ed').replace('class="bp ',`class="bp${i===bsel?' sel':''} `)).join('')}</div><div class="bk-nav"><button class="mini" id="bkprev" ${bsel?'':'disabled'} aria-label="Page précédente">←</button><span>Page ${bsel+1} / ${BK.pages.length}</span><button class="mini" id="bknext" ${bsel<BK.pages.length-1?'':'disabled'} aria-label="Page suivante">→</button></div>`;
+ bkSide();
+ $('#bkpages .bk-th.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function bkSide(){
+ const pg=BK.pages[bsel],fixed=['cover','intro','end'].includes(pg.t),n=BK_LAY[pg.t].n;
+ const usedC={};BK.pages.forEach(p=>p.ph.slice(0,BK_LAY[p.t].n).forEach(s=>{if(s)usedC[s.a]=(usedC[s.a]||0)+1}));
+ const pool=bkPool(),sl=bslot&&bslot.pi===bsel?pg.ph[bslot.si]:null;
+ $('#bkside').innerHTML=`<section><h3>Mise en page</h3>${fixed?`<p class="fine">${BK_LAY[pg.t].l} : la mise en page est fixe, change ses photos et ses textes.</p>`:`<div class="lays">${BK_PICK.map(k=>`<button class="lay${pg.t===k?' on':''}" data-lay="${k}" aria-pressed="${pg.t===k}" title="${BK_LAY[k].l}"><svg viewBox="0 0 24 24" aria-hidden="true">${BK_ICO[k]}</svg><span>${BK_LAY[k].l}</span></button>`).join('')}</div>`}
+ <div class="pacts">${pg.t!=='cover'?`<button class="mini" data-pa="up" ${bsel>1?'':'disabled'}>↑ Avancer</button><button class="mini" data-pa="down" ${bsel<BK.pages.length-1&&bsel>0?'':'disabled'}>↓ Reculer</button><button class="mini" data-pa="dup">Dupliquer</button><button class="mini warn" data-pa="del">Supprimer</button>`:''}<button class="mini" data-pa="add">+ Page après</button></div></section>
+ ${n?`<section><h3>${sl?'Photo sélectionnée':'Photos'}</h3>${sl?`<p class="fine">Glisse dans la photo pour la recadrer.</p><div class="pacts"><button class="mini" data-sa="fit">${sl.fit==='contain'?'Remplir le cadre':'Photo entière'}</button><button class="mini" data-sa="center">Recentrer</button><button class="mini warn" data-sa="rm">Retirer</button></div>`:`<p class="fine">Clique un cadre de la page, puis une photo ci-dessous. Tu peux aussi la glisser sur un cadre.</p>`}
+ <div class="tray">${A.days.map((d,i)=>{const ph=pool.filter(m=>m.day===d);return ph.length?`<h4>Jour ${i+1}</h4><div class="tg">${ph.map(m=>`<button class="ti${usedC[m.att]?' used':''}" data-tray="${esc(m.att)}" draggable="true" title="${esc(capOf(m)||m.who)}"><img src="${m.file.url}" alt="" loading="lazy">${usedC[m.att]?`<i>${usedC[m.att]}</i>`:''}</button>`).join('')}</div>`:''}).join('')}</div></section>`:''}
+ <section><h3>Textes</h3><p class="fine">Clique sur un texte de la page pour l'écrire. Une zone vide n'est pas imprimée.</p></section>`;
+}
+function bkSet(pi,si,att){const pg=BK.pages[pi];while(pg.ph.length<=si)pg.ph.push(null);const m=bkMedia(att);pg.ph[si]={a:att,x:50,y:50};if(!pg.tx['cap'+si]&&m)pg.tx['cap'+si]=capOf(m);bslot={pi,si};bkSave();bkDraw()}
+function bkPa(a){
+ const P=BK.pages,pg=P[bsel];
+ if(a==='up'&&bsel>1){[P[bsel-1],P[bsel]]=[P[bsel],P[bsel-1]];bsel--}
+ else if(a==='down'&&bsel<P.length-1){[P[bsel+1],P[bsel]]=[P[bsel],P[bsel+1]];bsel++}
+ else if(a==='dup'){P.splice(bsel+1,0,{...structuredClone(pg),id:bkUid()});bsel++}
+ else if(a==='del'){if(P.length<=2)return;P.splice(bsel,1);bsel=Math.min(bsel,P.length-1);toast('Page supprimée.',2000)}
+ else if(a==='add'){P.splice(bsel+1,0,{id:bkUid(),t:'p2',ph:[],tx:{}});bsel++}
+ bslot=null;bkSave();bkDraw();
+}
+async function bkPrint(bleed){
+ store.set(K('book'),BK);const f=BK_FMT[BK.fmt],b=bleed?3:0;
+ $('#bkcss').textContent=`@page{size:${f.w+2*b}mm ${f.h+2*b}mm;margin:0}#book .bp{width:${f.w+2*b}mm;height:${f.h+2*b}mm;--bl:${b}mm}`;
+ const el=$('#book');el.innerHTML=BK.pages.map((p,i)=>bkPage(p,i,'pr')).join('');
+ toast('Préparation du livre…',0);
+ await Promise.all([...el.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):null));
+ const t=document.title;document.title=(BK.pages[0].tx.title||'Livre photo')+(bleed?' - impression':'');
+ toast('Dans la fenêtre d\'impression : « Enregistrer au format PDF », marges « Aucune », arrière-plans activés.',7000);
+ setTimeout(()=>{window.print();setTimeout(()=>document.title=t,500)},150);
 }
 addEventListener('afterprint',()=>{$('#book').innerHTML=''});
+/* studio events */
+$('#bk').addEventListener('click',e=>{
+ const t=e.target.closest('button,figure,.bp,a');if(!t)return;
+ if(t.id==='bkx'){closeBook();return}
+ if(t.id==='bkprev'){bsel=Math.max(0,bsel-1);bslot=null;bkDraw();return}
+ if(t.id==='bknext'){bsel=Math.min(BK.pages.length-1,bsel+1);bslot=null;bkDraw();return}
+ if(t.id==='bkpdf'){bkPrint(false);return}
+ if(t.id==='bkorder'){$('#bkord').hidden=false;$('#bkpdf2').focus();return}
+ if(t.id==='bkreset'){if(t.dataset.sure){BK=bkBuild(BK.fmt);bsel=0;bslot=null;store.set(K('book'),BK);bkDraw();toast('Nouvelle mise en page faite à partir de l\'album.',3000);return}t.dataset.sure=1;t.textContent='Tout refaire ? Clique encore';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.innerHTML='Refaire<span class="lg"> la mise en page</span>'}},3500);return}
+ if(t.dataset.bp!=null){bsel=+t.dataset.bp;bslot=null;bkDraw();return}
+ if(t.dataset.lay){const pg=BK.pages[bsel];pg.t=t.dataset.lay;bslot=null;bkSave();bkDraw();return}
+ if(t.dataset.pa){bkPa(t.dataset.pa);return}
+ if(t.dataset.sa&&bslot){const pg=BK.pages[bslot.pi],s=pg.ph[bslot.si];if(!s)return;
+  if(t.dataset.sa==='fit')s.fit=s.fit==='contain'?'':'contain';else if(t.dataset.sa==='center'){s.x=50;s.y=50}else if(t.dataset.sa==='rm'){pg.ph[bslot.si]=null}
+  bkSave();bkDraw();return}
+ if(t.dataset.tray){const pg=BK.pages[bsel],n=BK_LAY[pg.t].n;if(!n){toast('Cette page n\'a pas de cadre photo. Choisis une autre mise en page.',3000);return}
+  let si=bslot&&bslot.pi===bsel?bslot.si:-1;if(si<0){si=[...Array(n).keys()].find(i=>!pg.ph[i]||!bkMedia(pg.ph[i].a));if(si==null){toast('Clique d\'abord le cadre à remplacer.',2500);return}}
+  bkSet(bsel,si,t.dataset.tray);return}
+ if(t.matches('figure.sl')&&!e.target.closest('figcaption')){const p=t.closest('.bp');const pi=+p.dataset.pi;if(t.closest('#bkpages'))return;bsel=pi;const si=+t.dataset.si;bslot=bslot&&bslot.pi===pi&&bslot.si===si?null:{pi,si};bkDraw();return}
+ if(t.matches('.bp')&&t.closest('#bkstage')&&!e.target.closest('[contenteditable]')){const pi=+t.dataset.pi;if(pi!==bsel){bsel=pi;bslot=null;bkDraw()}}
+});
+$('#bk').addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;const pi=+e.target.closest('.bp').dataset.pi;BK.pages[pi].tx[k]=e.target.textContent.trim();bkSave()});
+$('#bk').addEventListener('focusout',e=>{if(e.target.dataset?.k){const pi=+e.target.closest('.bp').dataset.pi;const th=$(`#bkpages .bk-th[data-bp="${pi}"]`);if(th)th.innerHTML=bkPage(BK.pages[pi],pi,'th')}});
+$('#bk').addEventListener('keydown',e=>{
+ if(e.target.dataset?.k){if(e.key==='Escape')e.target.blur();if(e.key==='Enter'&&!['body'].includes(e.target.dataset.k)){e.preventDefault();e.target.blur()}return}
+ if(!$('#bkord').hidden){if(e.key==='Escape')$('#bkord').hidden=true;else trap(e,$('#bkord'));return}
+ if(e.key==='Escape'){closeBook();return}
+ if(e.target.matches('input,select,textarea'))return;
+ if(e.key==='ArrowRight'&&bsel<BK.pages.length-1){bsel++;bslot=null;bkDraw()}else if(e.key==='ArrowLeft'&&bsel>0){bsel--;bslot=null;bkDraw()}else trap(e,$('#bk'));
+});
+$('#bkfmt').addEventListener('change',e=>{BK.fmt=e.target.value;bkSave();bkDraw()});
+$('#bk').addEventListener('dragstart',e=>{const t=e.target.closest('[data-tray]');if(t){e.dataTransfer.setData('text/x-att',t.dataset.tray);e.dataTransfer.effectAllowed='copy'}});
+$('#bk').addEventListener('dragover',e=>{const f=e.target.closest('#bkstage figure.sl');if(f&&[...e.dataTransfer.types].includes('text/x-att')){e.preventDefault();$$('#bkstage .sl.dz').forEach(x=>x.classList.remove('dz'));f.classList.add('dz')}});
+$('#bk').addEventListener('drop',e=>{const f=e.target.closest('#bkstage figure.sl');const a=e.dataTransfer.getData('text/x-att');if(!f||!a)return;e.preventDefault();e.stopPropagation();bsel=+f.closest('.bp').dataset.pi;bkSet(bsel,+f.dataset.si,a)});
+/* reframe: drag inside the selected photo */
+$('#bk').addEventListener('pointerdown',e=>{
+ const im=e.target.closest('#bkstage figure.sl.on img');if(!im)return;e.preventDefault();
+ const f=im.closest('figure'),pg=BK.pages[bslot.pi],s=pg.ph[bslot.si],r=f.getBoundingClientRect(),x0=e.clientX,y0=e.clientY,sx=s.x,sy=s.y;
+ im.setPointerCapture(e.pointerId);f.classList.add('pan');
+ const mv=ev=>{s.x=Math.max(0,Math.min(100,sx-(ev.clientX-x0)/r.width*100));s.y=Math.max(0,Math.min(100,sy-(ev.clientY-y0)/r.height*100));im.style.objectPosition=`${s.x}% ${s.y}%`};
+ const up=()=>{im.removeEventListener('pointermove',mv);f.classList.remove('pan');bkSave();const th=$(`#bkpages .bk-th[data-bp="${bslot.pi}"]`);if(th)th.innerHTML=bkPage(pg,bslot.pi,'th')};
+ im.addEventListener('pointermove',mv);im.addEventListener('pointerup',up,{once:true});im.addEventListener('pointercancel',up,{once:true});
+});
+$('#bkord').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='bkpdf2'){$('#bkord').hidden=true;bkPrint(true)}if(t.id==='bkordx')$('#bkord').hidden=true});
+let bkMob=matchMedia('(max-width:900px)');bkMob.addEventListener('change',()=>{if(!$('#bk').hidden)bkDraw()});
+
 
 /* ---------- loading real exports ---------- */
 let urls=[];
