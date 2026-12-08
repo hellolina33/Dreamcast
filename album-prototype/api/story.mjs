@@ -11,9 +11,25 @@ let day = '', dayCount = 0;
 class Off extends Error {}
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
+// Without its own key, the album borrows The Unfinished's Gemini key through api/album-story there.
+const PROXY = process.env.UNFINISHED_STORY_URL || 'https://the-unfinished-30.vercel.app/api/album-story/';
+const ready = () => !!(process.env.GEMINI_API_KEY || process.env.ALBUM_STORY_SECRET);
+
+async function viaProxy(user, check) {
+  const r = await fetch(PROXY, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-album-secret': process.env.ALBUM_STORY_SECRET },
+    body: JSON.stringify(check ? { check: true } : { text: user })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 403 || r.status === 503) throw new Off('proxy ' + r.status);
+  if (!r.ok) throw new Error('proxy ' + r.status + ' ' + JSON.stringify(j).slice(0, 160));
+  return j.text || '';
+}
+
 async function ask(system, user, maxOutputTokens, asJson) {
   const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Off('no key');
+  if (!key) { if (process.env.ALBUM_STORY_SECRET) return viaProxy(user, !system); throw new Off('no key'); }
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
@@ -41,7 +57,7 @@ const OFF = { error: "Le récit par l'IA n'est pas encore activé sur ce site.",
 export async function POST(request) {
   const origin = request.headers.get('origin');
   if (origin && new URL(origin).host !== new URL(request.url).host) return json({ error: 'origine refusée' }, 403);
-  if (!process.env.GEMINI_API_KEY) return json(OFF, 503);
+  if (!ready()) return json(OFF, 503);
   const today = new Date().toISOString().slice(0, 10);
   if (today !== day) { day = today; dayCount = 0; hits.clear(); }
   if (dayCount >= DAILY_CAP) return json({ error: "Beaucoup de récits aujourd'hui. Réessaie demain." }, 429);
@@ -67,8 +83,8 @@ export async function POST(request) {
 
 export async function GET(request) {
   const url = new URL(request.url);
-  if (!url.searchParams.has('check')) return json({ ok: true, ready: !!process.env.GEMINI_API_KEY, model: MODEL });
-  if (!process.env.GEMINI_API_KEY) return json({ ok: false, ready: false }, 503);
+  if (!url.searchParams.has('check')) return json({ ok: true, ready: ready(), via: process.env.GEMINI_API_KEY ? 'key' : 'unfinished' });
+  if (!ready()) return json({ ok: false, ready: false }, 503);
   try {
     const out = await ask('', 'Réponds juste: ok', 20, false);
     return json({ ok: true, model: MODEL, sample: out.slice(0, 20) });
